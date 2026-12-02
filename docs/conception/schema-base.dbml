@@ -1,0 +1,67 @@
+Table utilisateur {
+  id int [pk]
+  nom varchar
+  email varchar [unique]
+  telephone varchar
+  password varchar
+  adresse text
+  role varchar [note: 'CLIENT, VENDEUR, MODERATEUR, ADMIN']
+  actif boolean [default: true]
+}
+
+Table profil_vendeur {
+  id int [pk]
+  utilisateur_id int [unique, ref: - utilisateur.id]
+  nom_boutique varchar
+  numero_whatsapp varchar [note: '237 + 9 chiffres']
+  description text
+  statut varchar [note: 'EN_ATTENTE, VALIDE, REFUSE']
+  motif_refus text
+}
+
+Table categorie {
+  id int [pk]
+  nom varchar [unique]
+}
+
+Table produit {
+  id int [pk]
+  vendeur_id int [ref: > utilisateur.id]
+  categorie_id int [ref: > categorie.id]
+  nom varchar
+  description text
+  prix int [note: 'FCFA, >= 0']
+  stock int [note: '>= 0']
+  photo varchar
+  actif boolean [default: true]
+}
+
+Table commande {
+  id int [pk]
+  client_id int [ref: > utilisateur.id]
+  vendeur_id int [ref: > utilisateur.id]
+  mode varchar [note: 'WHATSAPP, MOMO, OM']
+  statut varchar [note: 'EN_ATTENTE, ACCEPTEE, REFUSEE, EN_LIVRAISON, LIVREE, REMBOURSEE']
+  total int
+  adresse_livraison text
+  date_creation datetime
+}
+
+Table ligne_commande {
+  id int [pk]
+  commande_id int [ref: > commande.id]
+  produit_id int [ref: > produit.id]
+  quantite int [note: '>= 1']
+  prix_unitaire int [note: 'prix au moment de la commande']
+}
+
+Table paiement {
+  id int [pk]
+  commande_id int [unique, ref: - commande.id]
+  operateur varchar [note: 'MTN_MOMO, ORANGE_MONEY']
+  numero varchar
+  montant int
+  statut varchar [note: 'BLOQUE, LIBERE, REMBOURSE']
+  code_confirmation char(6) [unique]
+  echeance datetime
+}
