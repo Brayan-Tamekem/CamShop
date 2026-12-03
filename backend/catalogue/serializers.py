@@ -23,3 +23,8 @@ class ProduitSerializer(serializers.ModelSerializer):
 
     def get_disponible(self, obj):
         return obj.stock > 0
+    
+class ProduitVendeurSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Produit
+        fields = ("id", "nom", "description", "prix", "stock", "photo", "categorie", "actif")    
