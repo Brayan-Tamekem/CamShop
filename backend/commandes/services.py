@@ -1,11 +1,10 @@
 from collections import defaultdict
-
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
-
+from rest_framework.exceptions import NotFound, ValidationError
 from catalogue.models import Produit
-from paiements.services import creer_paiement
+from paiements.services import creer_paiement, rembourser_paiement
 from .models import Commande, LigneCommande
+from .stock import retablir_stock
 
 
 @transaction.atomic
@@ -64,3 +63,32 @@ def creer_commandes(client, lignes, mode, adresse_livraison, numero_paiement="")
             creer_paiement(commande, mode, numero_paiement)
         commandes.append(commande)
     return commandes
+
+
+ACTIONS = {
+    "accepter": (["EN_ATTENTE"], "ACCEPTEE"),
+    "refuser": (["EN_ATTENTE"], "REFUSEE"),
+    "livrer": (["ACCEPTEE"], "EN_LIVRAISON"),
+}
+
+
+@transaction.atomic
+def changer_statut(commande_id, vendeur, action):
+    try:
+        commande = Commande.objects.select_for_update().get(pk=commande_id, vendeur=vendeur)
+    except Commande.DoesNotExist:
+        raise NotFound("Commande introuvable.")
+
+    statuts_autorises, nouveau_statut = ACTIONS[action]
+    if commande.statut not in statuts_autorises:
+        raise ValidationError(
+            {"detail": f"Action impossible : la commande est « {commande.get_statut_display()} »."}
+        )
+
+    commande.statut = nouveau_statut
+    commande.save(update_fields=["statut"])
+
+    if nouveau_statut == "REFUSEE":
+        retablir_stock(commande)      # le stock revient
+        rembourser_paiement(commande)  # remboursement simulé immédiat s'il existe
+    return commande

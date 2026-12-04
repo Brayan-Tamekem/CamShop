@@ -1,5 +1,5 @@
+from paiements.models import Paiement
 from rest_framework import serializers
-
 from .models import Commande, LigneCommande
 
 
@@ -40,3 +40,30 @@ class CommandeSerializer(serializers.ModelSerializer):
             "id", "vendeur", "boutique", "mode", "statut", "total",
             "adresse_livraison", "date_creation", "lignes",
         )
+        
+class PaiementClientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Paiement
+        fields = ("operateur", "numero", "montant", "statut", "echeance")
+
+
+class PaiementVendeurSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Paiement
+        fields = ("operateur", "numero", "montant", "statut", "echeance", "code_confirmation")
+
+
+class CommandeClientSerializer(CommandeSerializer):
+    paiement = PaiementClientSerializer(read_only=True)  # null si WhatsApp
+
+    class Meta(CommandeSerializer.Meta):
+        fields = CommandeSerializer.Meta.fields + ("paiement",)
+
+
+class CommandeVendeurSerializer(CommandeSerializer):
+    client_nom = serializers.CharField(source="client.first_name", read_only=True)
+    client_telephone = serializers.CharField(source="client.telephone", read_only=True)
+    paiement = PaiementVendeurSerializer(read_only=True)
+
+    class Meta(CommandeSerializer.Meta):
+        fields = CommandeSerializer.Meta.fields + ("client_nom", "client_telephone", "paiement")        
