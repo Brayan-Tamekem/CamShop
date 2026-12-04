@@ -44,3 +44,10 @@ class StatistiquesView(APIView):
                 "remboursees": montants["REMBOURSE"],
             },
         })
+        
+class VerifierDelaisView(APIView):
+    permission_classes = [EstAdmin]
+
+    def post(self, request):
+        n = verifier_echeances()
+        return Response({"rembourses": n, "detail": f"{n} commande(s) remboursée(s)."})        

@@ -31,6 +31,8 @@ def creer_commandes(client, lignes, mode, adresse_livraison, numero_paiement="")
         p = produits.get(pid)
         if p is None:
             erreurs.append(f"Produit {pid} introuvable ou indisponible.")
+        elif p.stock == 0:
+            erreurs.append(f"{p.nom} : indisponible (stock épuisé).")
         elif qte > p.stock:
             erreurs.append(f"{p.nom} : stock insuffisant ({p.stock} disponible).")
     if erreurs:

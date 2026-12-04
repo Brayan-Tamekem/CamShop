@@ -54,7 +54,7 @@ class PaiementVendeurSerializer(serializers.ModelSerializer):
 
 
 class CommandeClientSerializer(CommandeSerializer):
-    paiement = PaiementClientSerializer(read_only=True)  # null si WhatsApp
+    paiement = PaiementClientSerializer(read_only=True, allow_null=True)  # null si WhatsApp
 
     class Meta(CommandeSerializer.Meta):
         fields = CommandeSerializer.Meta.fields + ("paiement",)

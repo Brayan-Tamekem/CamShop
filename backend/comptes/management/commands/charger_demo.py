@@ -1,5 +1,14 @@
 import io
 
+from datetime import timedelta
+
+from django.db.models import F
+from django.utils import timezone
+
+from commandes.models import Commande, LigneCommande
+from paiements.models import Paiement
+from paiements.services import generer_code_unique
+
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -73,6 +82,64 @@ def image_produit(nom, index):
     img.save(tampon, "JPEG", quality=85)
     return ContentFile(tampon.getvalue())
 
+# (client, vendeur, mode, statut, [(produit, quantité)], statut du paiement, ancienneté en jours)
+SCENARIOS = [
+    ("client1@demo.cm", "vendeur1@demo.cm", "MOMO", "EN_ATTENTE",
+     [("Robe en pagne wax", 1), ("Savon noir artisanal", 2)], "BLOQUE", 0),
+    ("client2@demo.cm", "vendeur2@demo.cm", "WHATSAPP", "ACCEPTEE",
+     [("Écouteurs Bluetooth", 1)], None, 1),
+    ("client1@demo.cm", "vendeur2@demo.cm", "OM", "EN_LIVRAISON",
+     [("Smartphone Android 64 Go", 1)], "BLOQUE", 2),
+    ("client2@demo.cm", "vendeur1@demo.cm", "MOMO", "LIVREE",
+     [("Miel de Dschang 500 g", 2)], "LIBERE", 5),
+    ("client1@demo.cm", "vendeur1@demo.cm", "OM", "REMBOURSEE",
+     [("Chemise africaine homme", 1)], "REMBOURSE", 9),
+    ("client2@demo.cm", "vendeur2@demo.cm", "MOMO", "REFUSEE",
+     [("Ventilateur de table", 1)], "REMBOURSE", 3),
+]
+
+
+def creer_commandes_demo(utilisateurs):
+    # Déjà chargées : on ne crée pas de doublons
+    if Commande.objects.filter(client__email__endswith="@demo.cm").exists():
+        return 0
+
+    produits = {p.nom: p for p in Produit.objects.filter(vendeur__email__endswith="@demo.cm")}
+    maintenant = timezone.now()
+
+    for email_client, email_vendeur, mode, statut, articles, statut_paiement, jours in SCENARIOS:
+        client = utilisateurs[email_client]
+        lignes = [(produits[nom], qte) for nom, qte in articles]
+        total = sum(p.prix * q for p, q in lignes)
+
+        commande = Commande.objects.create(
+            client=client, vendeur=utilisateurs[email_vendeur], mode=mode,
+            statut=statut, total=total, adresse_livraison="Akwa, Douala",
+        )
+        for p, q in lignes:
+            LigneCommande.objects.create(
+                commande=commande, produit=p, quantite=q, prix_unitaire=p.prix
+            )
+            # Le stock est rendu pour les commandes refusées ou remboursées
+            if statut not in ("REMBOURSEE", "REFUSEE"):
+                Produit.objects.filter(pk=p.pk).update(stock=F("stock") - q)
+
+        if statut_paiement:
+            # Échéance dans le futur pour les paiements bloqués, afin que le
+            # remboursement automatique ne les touche pas pendant la démonstration
+            echeance = (
+                maintenant - timedelta(days=1) if statut == "REMBOURSEE"
+                else maintenant + timedelta(days=7)
+            )
+            Paiement.objects.create(
+                commande=commande, operateur=mode, numero=client.telephone,
+                montant=total, statut=statut_paiement,
+                code_confirmation=generer_code_unique(), echeance=echeance,
+            )
+        Commande.objects.filter(pk=commande.pk).update(
+            date_creation=maintenant - timedelta(days=jours)
+        )
+    return len(SCENARIOS)
 
 class Command(BaseCommand):
     help = "Charge les données de démonstration (comptes, catégories, produits)."
@@ -127,5 +194,8 @@ class Command(BaseCommand):
             if photo_absente:
                 produit.photo.save(f"demo_{produit.pk}.jpg", image_produit(nom, i), save=True)
 
+        creer_commandes_demo(utilisateurs)
+        nb = creer_commandes_demo(utilisateurs)
+        self.stdout.write(f"{nb} commandes de démonstration créées (tous les statuts).")
         self.stdout.write(self.style.SUCCESS("Données de démonstration chargées."))
         self.stdout.write(f"Mot de passe de tous les comptes : {MOT_DE_PASSE}")
