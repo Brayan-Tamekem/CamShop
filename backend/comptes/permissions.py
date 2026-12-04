@@ -26,3 +26,8 @@ class EstAdmin(BasePermission):
     def has_permission(self, request, view):
         u = request.user
         return u.is_authenticated and u.role == "ADMIN"
+    
+class EstVendeur(BasePermission):
+    def has_permission(self, request, view):
+        u = request.user
+        return u.is_authenticated and u.role == "VENDEUR"
