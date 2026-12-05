@@ -18,8 +18,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from paiements.views import ExpirerPaiementsCronView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("comptes.urls")),
+    path("api/", include("comptes.api_urls")),
+    path("api/", include("catalogue.urls")),
+    path("api/commandes/", include("commandes.urls")),
+    path("api/paiements/", include("paiements.urls")),
+    path("api/cron/expire-paiements/", ExpirerPaiementsCronView.as_view()),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,6 +1,7 @@
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import Utilisateur
+from .models import ProfilVendeur, Utilisateur
 
 
 class InscriptionClientSerializer(serializers.ModelSerializer):
@@ -30,6 +31,114 @@ class UtilisateurSerializer(serializers.ModelSerializer):
         model = Utilisateur
         fields = ("id", "nom", "email", "telephone", "adresse", "role")
         read_only_fields = ("id", "email", "role")
+
+
+class ProfilVendeurSerializer(serializers.ModelSerializer):
+    utilisateur_id = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = ProfilVendeur
+        fields = (
+            "id",
+            "utilisateur_id",
+            "nom_boutique",
+            "numero_whatsapp",
+            "description",
+            "statut",
+            "motif_refus",
+        )
+        read_only_fields = ("id", "utilisateur_id", "statut", "motif_refus")
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if request and hasattr(request.user, "profil_vendeur"):
+            raise serializers.ValidationError(
+                {"detail": "Une demande vendeur existe déjà pour ce compte."}
+            )
+        return attrs
+
+    def create(self, validated_data):
+        try:
+            with transaction.atomic():
+                return ProfilVendeur.objects.create(
+                    utilisateur=self.context["request"].user,
+                    **validated_data,
+                )
+        except IntegrityError as exc:
+            raise serializers.ValidationError(
+                {"detail": "Une demande vendeur existe déjà pour ce compte."}
+            ) from exc
+
+
+class ProfilVendeurRefusSerializer(serializers.Serializer):
+    motif_refus = serializers.CharField(
+        allow_blank=False,
+        trim_whitespace=True,
+        error_messages={"blank": "Le motif du refus est obligatoire."},
+    )
+
+
+class AdminUtilisateurSerializer(serializers.ModelSerializer):
+    nom = serializers.CharField(source="first_name")
+    actif = serializers.BooleanField(source="is_active", required=True)
+
+    class Meta:
+        model = Utilisateur
+        fields = (
+            "id",
+            "nom",
+            "email",
+            "telephone",
+            "adresse",
+            "role",
+            "actif",
+        )
+        read_only_fields = ("id", "email", "role")
+
+    def to_internal_value(self, data):
+        if set(data.keys()) != {"actif"}:
+            raise serializers.ValidationError(
+                {"detail": "Seul le champ actif peut être modifié ici."}
+            )
+        return super().to_internal_value(data)
+
+
+class CreationModerateurSerializer(serializers.ModelSerializer):
+    nom = serializers.CharField(source="first_name")
+    password = serializers.CharField(write_only=True, min_length=8)
+    actif = serializers.BooleanField(source="is_active", read_only=True)
+
+    class Meta:
+        model = Utilisateur
+        fields = ("id", "nom", "email", "telephone", "role", "actif", "password")
+        read_only_fields = ("id", "role", "actif")
+
+    def create(self, validated_data):
+        return Utilisateur.objects.create_user(
+            username=validated_data["email"],
+            email=validated_data["email"],
+            password=validated_data["password"],
+            first_name=validated_data["first_name"],
+            telephone=validated_data.get("telephone", ""),
+            role=Utilisateur.Role.MODERATEUR,
+        )
+
+
+class ModerateurSerializer(serializers.ModelSerializer):
+    nom = serializers.CharField(source="first_name")
+    actif = serializers.BooleanField(source="is_active", required=True)
+
+    class Meta:
+        model = Utilisateur
+        fields = ("id", "nom", "email", "telephone", "role", "actif")
+        read_only_fields = ("id", "email", "role")
+
+    def to_internal_value(self, data):
+        if set(data.keys()) != {"actif"}:
+            raise serializers.ValidationError(
+                {"detail": "Seul le champ actif peut être modifié ici."}
+            )
+        return super().to_internal_value(data)
 
 
 class ConnexionSerializer(TokenObtainPairSerializer):

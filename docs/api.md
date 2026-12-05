@@ -7,11 +7,10 @@ Toutes les adresses sont relatives à l'origine du backend et commencent par
 
 ## État du contrat
 
-- **Implémenté** : les quatre routes du compte listées dans la section 1.
-- **Proposé** : les routes des sections 2 à 8. Elles documentent les écrans et
-  règles métier prévus, mais ne sont pas encore déclarées dans le backend. Les
-  adresses, formats et exemples de ces routes sont un contrat proposé à valider
-  par l'équipe avant leur implémentation.
+- **Implémenté** : les routes des sections 1 à 7.
+- Les noms de champs et formats ci-dessous sont le contrat des services
+  frontend. Les paiements mobiles sont simulés; aucune transaction opérateur
+  n'est déclenchée.
 - Les noms de champs des relations utilisent les identifiants du schéma
   (`vendeur_id`, `categorie_id`, etc.). Le champ image du produit est `photo`;
   la date de commande est `date_creation`.
@@ -134,7 +133,7 @@ de compte ne requièrent pas de session.
   mises à jour.
 - **Erreurs** : `400` données invalides, `401` session absente ou expirée.
 
-## 2. Vendeurs et modération — routes proposées
+## 2. Vendeurs et modération
 
 ### `POST /api/vendeurs/demande/`
 
@@ -239,7 +238,7 @@ de compte ne requièrent pas de session.
 - **Erreurs** : `400` motif vide ou demande déjà traitée, `401` session absente,
   `403` rôle non autorisé, `404` demande absente.
 
-## 3. Catégories — routes proposées
+## 3. Catégories
 
 ### `GET /api/categories/`
 
@@ -289,7 +288,7 @@ de compte ne requièrent pas de session.
 - **Erreurs** : `401` session absente, `403` rôle non autorisé, `404` catégorie
   absente, `409` catégorie encore utilisée par un produit.
 
-## 4. Produits — routes proposées
+## 4. Produits
 
 ### `GET /api/produits/`
 
@@ -358,6 +357,8 @@ de compte ne requièrent pas de session.
 - **Réponse `204`** : aucun corps.
 - **Erreurs** : `401` session absente, `403` rôle non autorisé ou profil non
   validé, `404` produit absent ou appartenant à un autre vendeur.
+- **Conflit** : `409` si le produit est déjà référencé par une commande et ne
+  peut donc pas être supprimé.
 
 ### `PATCH /api/admin/produits/{id}/`
 
@@ -367,7 +368,7 @@ de compte ne requièrent pas de session.
 - **Erreurs** : `400` données invalides, `401` session absente, `403` rôle non
   autorisé, `404` produit absent.
 
-## 5. Commandes — routes proposées
+## 5. Commandes
 
 ### `POST /api/commandes/`
 
@@ -410,6 +411,13 @@ de compte ne requièrent pas de session.
   produit inactif/indisponible, paiement incomplet; `401` session absente,
   `403` rôle non autorisé, `404` produit ou catégorie absente.
 
+Le stock et les prix du panier sont revérifiés côté serveur à la création.
+Comme le frontend garde une commande en attente jusqu'à la décision du vendeur,
+le stock n'est diminué atomiquement qu'à son acceptation. Si plusieurs demandes
+concurrentes dépassent le stock disponible, seule(s) celle(s) que le stock
+permet est/sont acceptée(s); les suivantes reçoivent une erreur `400`. Si un
+paiement mobile expire après acceptation, le stock est restitué.
+
 ### `GET /api/commandes/`
 
 - **Rôle** : `CLIENT`, `VENDEUR` ou `ADMIN`; `CLIENT` voit ses commandes,
@@ -423,8 +431,8 @@ de compte ne requièrent pas de session.
 - **Rôle** : `CLIENT` propriétaire, `VENDEUR` associé ou `ADMIN`.
 - **Données** : aucune.
 - **Réponse `200`** : un objet Commande avec ses `lignes`; le
-  `code_confirmation` de paiement n'est inclus que pour le vendeur de cette
-  commande.
+  `code_confirmation` de paiement n'est inclus que pour le vendeur associé et
+  `ADMIN`.
 - **Erreurs** : `401` session absente, `403` rôle non autorisé, `404` commande
   absente ou appartenant à un autre utilisateur.
 
@@ -458,7 +466,7 @@ de compte ne requièrent pas de session.
   session absente, `403` rôle non autorisé, `404` commande absente ou
   appartenant à un autre client.
 
-## 6. Paiements et lien WhatsApp — routes proposées
+## 6. Paiements et lien WhatsApp
 
 ### `GET /api/paiements/`
 
@@ -512,7 +520,7 @@ chiffres et `echeance` correspond à l'heure courante plus
 `DELAI_CONFIRMATION_MINUTES`. Un refus vendeur ou une échéance dépassée donne
 lieu à `REMBOURSE` et, pour l'échéance, à la commande `REMBOURSEE`.
 
-## 7. Administration — routes proposées
+## 7. Administration
 
 ### `GET /api/admin/utilisateurs/`
 
@@ -583,19 +591,22 @@ lieu à `REMBOURSE` et, pour l'échéance, à la commande `REMBOURSEE`.
 - **À valider** : le schéma ne définit ni indicateurs ni période statistique;
   cet exemple ne propose que des décomptes de tables.
 
-## 8. Points à valider avec l'équipe
+## 8. Règles d'implémentation et limites
 
-1. Les routes des sections 2 à 7 sont des propositions, car le backend ne les
-   expose pas encore.
-2. Le DBML note `Paiement.operateur` avec `MTN_MOMO` et `ORANGE_MONEY`. Le
-   modèle Django actuel ne choisit que `MOMO` et `OM`. Ce document suit le DBML,
-   conformément à la décision prise pour cette tâche; les deux côtés devront
-   être alignés avant l'implémentation des paiements. Aucun modèle n'est modifié
-   ici.
-3. Le schéma ne précise pas les métriques/périodes de l'écran statistiques.
-4. Le schéma ne précise pas si le rôle utilisateur change au dépôt ou à la
-   validation d'une demande vendeur. La proposition conserve `CLIENT` pendant
-   l'instruction et réserve les fonctions vendeur au profil `VALIDE`.
+1. L'API accepte et renvoie les opérateurs `MTN_MOMO` et `ORANGE_MONEY` attendus
+   par le frontend et le DBML. Le backend les convertit aux valeurs historiques
+   `MOMO` et `OM` du modèle Django; aucun changement de modèle ni migration n'est
+   requis.
+2. Le schéma ne précise pas les métriques/périodes de l'écran statistiques;
+   l'API ne fournit que des décomptes de tables.
+3. Le rôle devient `VENDEUR` à la validation par un modérateur; les fonctions
+   vendeur exigent un profil `VALIDE`.
+4. Les photos sont stockées dans Cloudflare R2 en production Vercel. Il faut
+   configurer les variables R2 et le domaine public documentés dans
+   [`deploiement-backend-vercel.md`](deploiement-backend-vercel.md).
+5. Aucune migration n'est créée ou exécutée par le déploiement. La base Neon
+   doit déjà avoir le schéma correspondant aux migrations versionnées; toute
+   opération sur la base partagée nécessite l'accord des responsables.
 
 ## 9. Écarts observés dans les maquettes
 
