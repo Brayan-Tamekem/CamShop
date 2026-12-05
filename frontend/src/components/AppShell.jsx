@@ -142,7 +142,6 @@ export default function AppShell({ children }) {
       <main className="site-main">{children}</main>
       <footer className="site-footer">
         <span>CamShop · La marketplace camerounaise</span>
-        <span>Paiements mobiles simulés · Montants en FCFA</span>
       </footer>
     </div>
   );
