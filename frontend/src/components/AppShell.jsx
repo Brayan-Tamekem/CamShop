@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 
@@ -34,7 +34,24 @@ const roleLinks = {
 export default function AppShell({ children }) {
   const { user, signOut } = useAuth();
   const { itemCount } = useCart();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const links = user ? roleLinks[user.role] ?? [] : [];
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   return (
     <div className="app-shell">
@@ -42,16 +59,42 @@ export default function AppShell({ children }) {
         <Link className="brand" to={user ? "/" : "/catalogue"}>
           <img className="brand-logo" src="/camshop-logo.svg" alt="CamShop" />
         </Link>
-        <nav className="main-nav" aria-label="Navigation principale">
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen((isOpen) => !isOpen)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <nav
+          className={`main-nav${menuOpen ? " main-nav--open" : ""}`}
+          id="primary-navigation"
+          aria-label="Navigation principale"
+        >
           {!user && (
             <>
-              <Link to="/catalogue">Catalogue</Link>
-              <Link to="/panier">Panier{itemCount > 0 ? ` (${itemCount})` : ""}</Link>
-              <Link to="/vendeur/devenir">Devenir vendeur</Link>
+              <Link to="/catalogue" onClick={() => setMenuOpen(false)}>
+                Catalogue
+              </Link>
+              <Link to="/panier" onClick={() => setMenuOpen(false)}>
+                Panier{itemCount > 0 ? ` (${itemCount})` : ""}
+              </Link>
+              <Link to="/vendeur/devenir" onClick={() => setMenuOpen(false)}>
+                Devenir vendeur
+              </Link>
             </>
           )}
           {links.map((link) => (
-            <Link key={link.to} to={link.to}>
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setMenuOpen(false)}
+            >
               {link.label}
               {link.to === "/panier" && itemCount > 0
                 ? ` (${itemCount})`
@@ -60,22 +103,42 @@ export default function AppShell({ children }) {
           ))}
           {!user && (
             <>
-              <Link to="/connexion">Connexion</Link>
-              <Link className="nav-cta" to="/inscription">
+              <Link to="/connexion" onClick={() => setMenuOpen(false)}>
+                Connexion
+              </Link>
+              <Link
+                className="nav-cta"
+                to="/inscription"
+                onClick={() => setMenuOpen(false)}
+              >
                 Créer un compte
               </Link>
             </>
           )}
+          {user && (
+            <div className="header-account">
+              <button
+                className="link-button"
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  signOut();
+                }}
+              >
+                Déconnexion
+              </button>
+            </div>
+          )}
         </nav>
-        {user && (
-          <div className="header-account">
-            <span className="user-greeting">Bonjour, {user.nom}</span>
-            <button className="link-button" type="button" onClick={signOut}>
-              Déconnexion
-            </button>
-          </div>
-        )}
       </header>
+      {menuOpen && (
+        <button
+          className="menu-backdrop"
+          type="button"
+          aria-label="Fermer la navigation"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
       <main className="site-main">{children}</main>
       <footer className="site-footer">
         <span>CamShop · La marketplace camerounaise</span>
