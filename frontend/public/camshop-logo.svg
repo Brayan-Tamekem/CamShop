@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 250" role="img" aria-labelledby="title">
+  <title id="title">CamShop</title>
+  <path
+    d="M197 61c-22-27-56-42-94-42C44 19 6 59 6 112s38 93 97 93c38 0 72-15 94-42"
+    fill="none"
+    stroke="#2451d8"
+    stroke-linecap="round"
+    stroke-width="38"
+  />
+  <circle cx="92" cy="112" r="29" fill="#ed5b0b" />
+  <text
+    x="270"
+    y="177"
+    fill="#2451d8"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="154"
+    font-weight="800"
+    letter-spacing="-5"
+  >Cam</text>
+  <text
+    x="535"
+    y="177"
+    fill="#b63d0a"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="154"
+    font-weight="800"
+    letter-spacing="-5"
+  >Shop</text>
+</svg>

@@ -23,6 +23,7 @@ export default function AdminUtilisateursPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
 
@@ -59,6 +60,7 @@ export default function AdminUtilisateursPage() {
       setUsers((current) =>
         current.map((item) => (item.id === user.id ? updatedUser : item)),
       );
+      setConfirmId(null);
       setConfirmation(
         updatedUser.actif
           ? `Le compte de ${updatedUser.nom} a été réactivé.`
@@ -116,17 +118,19 @@ export default function AdminUtilisateursPage() {
                       <td>{user.role}</td>
                       <td>{user.actif ? "Actif" : "Suspendu"}</td>
                       <td>
-                        <Button
-                          variant={user.actif ? "outline" : "primary"}
-                          disabled={busyId === user.id}
-                          onClick={() => toggleActive(user)}
-                        >
-                          {busyId === user.id
-                            ? "Mise à jour…"
-                            : user.actif
-                              ? "Suspendre"
-                              : "Réactiver"}
-                        </Button>
+                        {confirmId === user.id ? (
+                          <div className="table-actions">
+                            <span>{user.actif ? "Confirmer la suspension ?" : "Confirmer la réactivation ?"}</span>
+                            <Button variant={user.actif ? "danger" : "primary"} disabled={busyId === user.id} onClick={() => toggleActive(user)}>
+                              {busyId === user.id ? "Mise à jour…" : "Confirmer"}
+                            </Button>
+                            <button type="button" className="text-button" onClick={() => setConfirmId(null)}>Annuler</button>
+                          </div>
+                        ) : (
+                          <Button variant={user.actif ? "outline" : "primary"} disabled={busyId === user.id} onClick={() => setConfirmId(user.id)}>
+                            {user.actif ? "Suspendre" : "Réactiver"}
+                          </Button>
+                        )}
                       </td>
                     </tr>
                   ))}

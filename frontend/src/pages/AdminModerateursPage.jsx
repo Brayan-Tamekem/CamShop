@@ -3,6 +3,7 @@ import AppShell from "../components/AppShell.jsx";
 import Button from "../components/Button.jsx";
 import Message from "../components/Message.jsx";
 import PageIntro from "../components/PageIntro.jsx";
+import FormField from "../components/FormField.jsx";
 import { getApiErrorMessage } from "../services/auth.js";
 import {
   createModerator,
@@ -29,6 +30,7 @@ export default function AdminModerateursPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
 
@@ -105,6 +107,7 @@ export default function AdminModerateursPage() {
           item.id === moderator.id ? updatedModerator : item,
         ),
       );
+      setConfirmId(null);
       setConfirmation(
         updatedModerator.actif
           ? "Le compte modérateur a été réactivé."
@@ -129,48 +132,12 @@ export default function AdminModerateursPage() {
         <Message type="error">{error}</Message>
         <form className="form-card moderator-form" onSubmit={handleSubmit}>
           <h2>Créer un modérateur</h2>
-          <label className="form-field">
-            <span>Nom</span>
-            <input
-              name="nom"
-              value={form.nom}
-              onChange={updateField}
-              required
-            />
-          </label>
+          <FormField id="nom" label="Nom" value={form.nom} onChange={updateField} required />
           <div className="form-grid">
-            <label className="form-field">
-              <span>E-mail</span>
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={updateField}
-                required
-              />
-            </label>
-            <label className="form-field">
-              <span>Téléphone</span>
-              <input
-                type="tel"
-                name="telephone"
-                value={form.telephone}
-                onChange={updateField}
-                required
-              />
-            </label>
+            <FormField id="email" label="E-mail" type="email" value={form.email} onChange={updateField} required />
+            <FormField id="telephone" label="Téléphone" type="tel" value={form.telephone} onChange={updateField} required />
           </div>
-          <label className="form-field">
-            <span>Mot de passe</span>
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={updateField}
-              required
-              autoComplete="new-password"
-            />
-          </label>
+          <FormField id="password" label="Mot de passe" type="password" value={form.password} onChange={updateField} required autoComplete="new-password" />
           <Button type="submit" disabled={saving || loading}>
             {saving ? "Création…" : "Créer le compte"}
           </Button>
@@ -208,17 +175,19 @@ export default function AdminModerateursPage() {
                       <td>{moderator.telephone || "—"}</td>
                       <td>{moderator.actif ? "Actif" : "Désactivé"}</td>
                       <td>
-                        <Button
-                          variant={moderator.actif ? "outline" : "primary"}
-                          disabled={busyId === moderator.id}
-                          onClick={() => toggleActive(moderator)}
-                        >
-                          {busyId === moderator.id
-                            ? "Mise à jour…"
-                            : moderator.actif
-                              ? "Désactiver"
-                              : "Réactiver"}
-                        </Button>
+                        {confirmId === moderator.id ? (
+                          <div className="table-actions">
+                            <span>{moderator.actif ? "Confirmer la désactivation ?" : "Confirmer la réactivation ?"}</span>
+                            <Button variant={moderator.actif ? "danger" : "primary"} disabled={busyId === moderator.id} onClick={() => toggleActive(moderator)}>
+                              {busyId === moderator.id ? "Mise à jour…" : "Confirmer"}
+                            </Button>
+                            <button type="button" className="text-button" onClick={() => setConfirmId(null)}>Annuler</button>
+                          </div>
+                        ) : (
+                          <Button variant={moderator.actif ? "outline" : "primary"} disabled={busyId === moderator.id} onClick={() => setConfirmId(moderator.id)}>
+                            {moderator.actif ? "Désactiver" : "Réactiver"}
+                          </Button>
+                        )}
                       </td>
                     </tr>
                   ))}

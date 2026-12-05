@@ -21,6 +21,7 @@ export default function DetailDemandeModerationPage() {
   const [motifRefus, setMotifRefus] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [confirmApproval, setConfirmApproval] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
 
@@ -65,6 +66,7 @@ export default function DetailDemandeModerationPage() {
         throw new Error("La réponse de validation de l'API est invalide.");
       }
       setRequest((current) => ({ ...current, ...result }));
+      setConfirmApproval(false);
       setConfirmation(
         "La demande est validée. Le demandeur devra se reconnecter pour accéder à son espace vendeur.",
       );
@@ -162,9 +164,21 @@ export default function DetailDemandeModerationPage() {
                 <div className="moderation-approve">
                   <h2>Valider la demande</h2>
                   <p>La boutique pourra accéder à son espace vendeur.</p>
-                  <Button disabled={busy} onClick={handleApprove}>
-                    {busy ? "Traitement…" : "Valider"}
-                  </Button>
+                  <>{confirmApproval ? (
+                    <div className="table-actions">
+                      <span>Confirmer la validation de cette demande ?</span>
+                      <Button disabled={busy} onClick={handleApprove}>
+                        {busy ? "Traitement…" : "Confirmer"}
+                      </Button>
+                      <button type="button" className="text-button" onClick={() => setConfirmApproval(false)} disabled={busy}>
+                        Annuler
+                      </button>
+                    </div>
+                  ) : (
+                    <Button disabled={busy} onClick={() => setConfirmApproval(true)}>
+                      Valider
+                    </Button>
+                  )}</>
                 </div>
                 <form className="moderation-reject" onSubmit={handleReject}>
                   <h2>Refuser la demande</h2>

@@ -1,6 +1,5 @@
 import React from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
-import PlaceholderPage from "./components/PlaceholderPage.jsx";
 import RoleRoute from "./components/RoleRoute.jsx";
 import { getHomePath, useAuth } from "./context/AuthContext.jsx";
 import CataloguePage from "./pages/CataloguePage.jsx";
@@ -13,26 +12,26 @@ import AdminCommandesPage from "./pages/AdminCommandesPage.jsx";
 import AdminModerateursPage from "./pages/AdminModerateursPage.jsx";
 import AdminProduitsPage from "./pages/AdminProduitsPage.jsx";
 import AdminUtilisateursPage from "./pages/AdminUtilisateursPage.jsx";
+import AdminStatistiquesPage from "./pages/AdminStatistiquesPage.jsx";
 import FormulaireProduitVendeurPage from "./pages/FormulaireProduitVendeurPage.jsx";
 import InscriptionClientPage from "./pages/InscriptionClientPage.jsx";
 import InscriptionVendeurPage from "./pages/InscriptionVendeurPage.jsx";
 import MaDemandePage from "./pages/MaDemandePage.jsx";
 import PanierPage from "./pages/PanierPage.jsx";
+import PasserCommandePage from "./pages/PasserCommandePage.jsx";
+import MesCommandesPage from "./pages/MesCommandesPage.jsx";
+import DetailCommandePage from "./pages/DetailCommandePage.jsx";
+import ProfilPage from "./pages/ProfilPage.jsx";
 import ProduitsVendeurPage from "./pages/ProduitsVendeurPage.jsx";
 import SuppressionProduitVendeurPage from "./pages/SuppressionProduitVendeurPage.jsx";
 import TableauBordVendeurPage from "./pages/TableauBordVendeurPage.jsx";
+import CommandesVendeurPage from "./pages/CommandesVendeurPage.jsx";
+import DetailCommandeVendeurPage from "./pages/DetailCommandeVendeurPage.jsx";
+import PaiementsVendeurPage from "./pages/PaiementsVendeurPage.jsx";
 
 function HomeRedirect() {
   const { user } = useAuth();
   return <Navigate to={getHomePath(user?.role)} replace />;
-}
-
-function ProtectedPage({ roles, title, description }) {
-  return (
-    <RoleRoute allowedRoles={roles}>
-      <PlaceholderPage title={title} description={description} />
-    </RoleRoute>
-  );
 }
 
 function LegacyModerationRedirect() {
@@ -58,22 +57,22 @@ export default function App() {
       <Route
         path="/commande/passer"
         element={
-          <ProtectedPage roles={["CLIENT"]} title="Passer la commande" />
+          <RoleRoute allowedRoles={["CLIENT"]}><PasserCommandePage /></RoleRoute>
         }
       />
       <Route
         path="/commandes"
-        element={<ProtectedPage roles={["CLIENT"]} title="Mes commandes" />}
+        element={<RoleRoute allowedRoles={["CLIENT"]}><MesCommandesPage /></RoleRoute>}
       />
       <Route
         path="/commandes/:id"
         element={
-          <ProtectedPage roles={["CLIENT"]} title="Détail de commande" />
+          <RoleRoute allowedRoles={["CLIENT"]}><DetailCommandePage /></RoleRoute>
         }
       />
       <Route
         path="/profil"
-        element={<ProtectedPage roles={["CLIENT"]} title="Mon profil" />}
+        element={<RoleRoute allowedRoles={["CLIENT"]}><ProfilPage /></RoleRoute>}
       />
       <Route
         path="/vendeur/ma-demande"
@@ -126,21 +125,26 @@ export default function App() {
       <Route
         path="/vendeur/commandes"
         element={
-          <ProtectedPage roles={["VENDEUR"]} title="Commandes reçues" />
+          <RoleRoute allowedRoles={["VENDEUR"]}>
+            <CommandesVendeurPage />
+          </RoleRoute>
         }
       />
       <Route
         path="/vendeur/commandes/:id"
         element={
-          <ProtectedPage
-            roles={["VENDEUR"]}
-            title="Détail de commande reçue avec code"
-          />
+          <RoleRoute allowedRoles={["VENDEUR"]}>
+            <DetailCommandeVendeurPage />
+          </RoleRoute>
         }
       />
       <Route
         path="/vendeur/paiements"
-        element={<ProtectedPage roles={["VENDEUR"]} title="Mes paiements" />}
+        element={
+          <RoleRoute allowedRoles={["VENDEUR"]}>
+            <PaiementsVendeurPage />
+          </RoleRoute>
+        }
       />
       <Route
         path="/moderateur/demandes-vendeurs"
@@ -208,7 +212,11 @@ export default function App() {
       />
       <Route
         path="/admin/statistiques"
-        element={<ProtectedPage roles={["ADMIN"]} title="Statistiques" />}
+        element={
+          <RoleRoute allowedRoles={["ADMIN"]}>
+            <AdminStatistiquesPage />
+          </RoleRoute>
+        }
       />
       <Route path="*" element={<HomeRedirect />} />
     </Routes>

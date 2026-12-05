@@ -40,8 +40,7 @@ export default function AppShell({ children }) {
     <div className="app-shell">
       <header className="site-header">
         <Link className="brand" to={user ? "/" : "/catalogue"}>
-          <span className="brand-mark">C</span>
-          <span>CamShop</span>
+          <img className="brand-logo" src="/camshop-logo.svg" alt="CamShop" />
         </Link>
         <nav className="main-nav" aria-label="Navigation principale">
           {!user && (

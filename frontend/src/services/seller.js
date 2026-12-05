@@ -1,4 +1,4 @@
-import api from "./api.js";
+﻿import api from "./api.js";
 
 export async function createSellerRequest(requestData) {
   const response = await api.post("/api/vendeurs/demande/", requestData);
@@ -34,5 +34,32 @@ export async function deleteSellerProduct(id) {
 
 export async function getSellerOrders() {
   const response = await api.get("/api/commandes/");
+  return response.data;
+}
+
+export async function getOrder(id) {
+  const response = await api.get(
+    `/api/commandes/${encodeURIComponent(id)}/`,
+  );
+  return response.data;
+}
+
+export async function updateOrderStatus(id, statut) {
+  const response = await api.patch(
+    `/api/commandes/${encodeURIComponent(id)}/statut/`,
+    { statut },
+  );
+  return response.data;
+}
+
+export async function getPayments() {
+  const response = await api.get("/api/paiements/");
+  return response.data;
+}
+
+export async function getPayment(id) {
+  const response = await api.get(
+    `/api/commandes/${encodeURIComponent(id)}/paiement/`,
+  );
   return response.data;
 }

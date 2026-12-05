@@ -18,6 +18,11 @@ export async function setUserActive(id, actif) {
   return response.data;
 }
 
+export async function getAdminStatistics() {
+  const response = await api.get("/api/admin/statistiques/");
+  return response.data;
+}
+
 export async function getModerators() {
   const response = await api.get(moderatorsUrl);
   return response.data;

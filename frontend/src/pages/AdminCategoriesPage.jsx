@@ -3,6 +3,7 @@ import AppShell from "../components/AppShell.jsx";
 import Button from "../components/Button.jsx";
 import Message from "../components/Message.jsx";
 import PageIntro from "../components/PageIntro.jsx";
+import FormField from "../components/FormField.jsx";
 import { getApiErrorMessage } from "../services/auth.js";
 import { getCategories } from "../services/catalogue.js";
 import {
@@ -132,14 +133,7 @@ export default function AdminCategoriesPage() {
         <Message type="success">{confirmation}</Message>
         <Message type="error">{error}</Message>
         <form className="category-create-form" onSubmit={handleCreate}>
-          <label className="form-field">
-            <span>Nom de la catégorie</span>
-            <input
-              value={newName}
-              onChange={(event) => setNewName(event.target.value)}
-              required
-            />
-          </label>
+          <FormField id="nom-categorie" label="Nom de la catégorie" value={newName} onChange={(event) => setNewName(event.target.value)} required />
           <Button
             type="submit"
             disabled={busyId === "create" || loading}

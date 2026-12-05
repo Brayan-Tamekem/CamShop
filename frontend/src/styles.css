@@ -77,12 +77,15 @@ textarea:focus-visible {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--navy);
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  flex: 0 0 auto;
   white-space: nowrap;
+}
+
+.brand-logo {
+  display: block;
+  width: 190px;
+  height: 44px;
+  object-fit: contain;
 }
 
 .brand-mark,
@@ -922,6 +925,20 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-statistic-value {
+  margin: 0;
+  color: var(--navy-dark);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
 .summary-card {
   display: flex;
   flex-direction: column;
@@ -1335,6 +1352,11 @@ textarea:focus-visible {
 }
 
 @media (max-width: 1000px) {
+  .brand-logo {
+    width: 160px;
+    height: 38px;
+  }
+
   .site-header {
     flex-wrap: wrap;
     gap: 0.8rem;
@@ -1357,6 +1379,10 @@ textarea:focus-visible {
 }
 
 @media (max-width: 700px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
   .site-header {
     padding: 0.8rem 1rem;
   }
