@@ -18,13 +18,13 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
-      - key: R2_ACCESS_KEY_ID
+      - key: R2_ACCOUNT_ID
         sync: false
-      - key: R2_SECRET_ACCESS_KEY
+      - key: R2_ACCESS_KEY
         sync: false
-      - key: R2_BUCKET_NAME
+      - key: R2_SECRET_KEY
         sync: false
-      - key: R2_ENDPOINT_URL
+      - key: R2_BUCKET
         sync: false
       - key: R2_REGION
         value: auto
@@ -56,26 +56,26 @@ services:
           type: web
           name: camshop-api
           envVarKey: DATABASE_URL
-      - key: R2_ACCESS_KEY_ID
+      - key: R2_ACCOUNT_ID
         fromService:
           type: web
           name: camshop-api
-          envVarKey: R2_ACCESS_KEY_ID
-      - key: R2_SECRET_ACCESS_KEY
+          envVarKey: R2_ACCOUNT_ID
+      - key: R2_ACCESS_KEY
         fromService:
           type: web
           name: camshop-api
-          envVarKey: R2_SECRET_ACCESS_KEY
-      - key: R2_BUCKET_NAME
+          envVarKey: R2_ACCESS_KEY
+      - key: R2_SECRET_KEY
         fromService:
           type: web
           name: camshop-api
-          envVarKey: R2_BUCKET_NAME
-      - key: R2_ENDPOINT_URL
+          envVarKey: R2_SECRET_KEY
+      - key: R2_BUCKET
         fromService:
           type: web
           name: camshop-api
-          envVarKey: R2_ENDPOINT_URL
+          envVarKey: R2_BUCKET
       - key: R2_REGION
         value: auto
       - key: R2_PUBLIC_BASE_URL

@@ -155,10 +155,10 @@ STORAGES = {
 }
 if MEDIA_STORAGE == "r2":
     required_r2_settings = (
-        "R2_ACCESS_KEY_ID",
-        "R2_SECRET_ACCESS_KEY",
-        "R2_BUCKET_NAME",
-        "R2_ENDPOINT_URL",
+        "R2_ACCOUNT_ID",
+        "R2_ACCESS_KEY",
+        "R2_SECRET_KEY",
+        "R2_BUCKET",
         "R2_PUBLIC_BASE_URL",
     )
     missing_r2_settings = [
@@ -170,10 +170,11 @@ if MEDIA_STORAGE == "r2":
             + ", ".join(missing_r2_settings)
         )
     INSTALLED_APPS.append("storages")
-    AWS_ACCESS_KEY_ID = os.environ["R2_ACCESS_KEY_ID"]
-    AWS_SECRET_ACCESS_KEY = os.environ["R2_SECRET_ACCESS_KEY"]
-    AWS_STORAGE_BUCKET_NAME = os.environ["R2_BUCKET_NAME"]
-    AWS_S3_ENDPOINT_URL = os.environ["R2_ENDPOINT_URL"]
+    R2_ACCOUNT_ID = os.environ["R2_ACCOUNT_ID"].strip()
+    AWS_ACCESS_KEY_ID = os.environ["R2_ACCESS_KEY"]
+    AWS_SECRET_ACCESS_KEY = os.environ["R2_SECRET_KEY"]
+    AWS_STORAGE_BUCKET_NAME = os.environ["R2_BUCKET"]
+    AWS_S3_ENDPOINT_URL = f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
     AWS_S3_REGION_NAME = os.getenv("R2_REGION", "auto")
     R2_PUBLIC_BASE_URL = os.environ["R2_PUBLIC_BASE_URL"].rstrip("/")
     R2_PUBLIC_URL_PARTS = urlsplit(R2_PUBLIC_BASE_URL)

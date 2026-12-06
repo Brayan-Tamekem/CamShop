@@ -29,10 +29,10 @@ directement dans les paramètres Vercel.
 | `CORS_ALLOWED_ORIGINS` | Origine HTTPS exacte du frontend, sans chemin |
 | `CSRF_TRUSTED_ORIGINS` | Origine HTTPS du domaine admin/API si nécessaire |
 | `MEDIA_STORAGE` | `r2` |
-| `R2_ACCESS_KEY_ID` | Identifiant d'accès R2 |
-| `R2_SECRET_ACCESS_KEY` | Secret R2 |
-| `R2_BUCKET_NAME` | Nom du bucket R2 |
-| `R2_ENDPOINT_URL` | `https://<account-id>.r2.cloudflarestorage.com` |
+| `R2_ACCOUNT_ID` | Identifiant du compte Cloudflare R2 |
+| `R2_ACCESS_KEY` | Access Key du jeton R2 |
+| `R2_SECRET_KEY` | Secret associé au jeton R2 |
+| `R2_BUCKET` | Nom du bucket R2 |
 | `R2_REGION` | `auto` |
 | `R2_PUBLIC_BASE_URL` | Origine HTTPS publique configurée pour le bucket, sans chemin |
 | `VERCEL_CRON_SECRET` | Secret aléatoire utilisé pour protéger la tâche périodique |
