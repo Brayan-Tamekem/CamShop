@@ -18,15 +18,15 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
-      - key: AWS_ACCESS_KEY_ID
+      - key: R2_ACCESS_KEY_ID
         sync: false
-      - key: AWS_SECRET_ACCESS_KEY
+      - key: R2_SECRET_ACCESS_KEY
         sync: false
-      - key: AWS_STORAGE_BUCKET_NAME
+      - key: R2_BUCKET_NAME
         sync: false
-      - key: AWS_S3_ENDPOINT_URL
+      - key: R2_ENDPOINT_URL
         sync: false
-      - key: AWS_S3_REGION_NAME
+      - key: R2_REGION
         value: auto
       - key: R2_PUBLIC_BASE_URL
         sync: false
@@ -56,27 +56,27 @@ services:
           type: web
           name: camshop-api
           envVarKey: DATABASE_URL
-      - key: AWS_ACCESS_KEY_ID
+      - key: R2_ACCESS_KEY_ID
         fromService:
           type: web
           name: camshop-api
-          envVarKey: AWS_ACCESS_KEY_ID
-      - key: AWS_SECRET_ACCESS_KEY
+          envVarKey: R2_ACCESS_KEY_ID
+      - key: R2_SECRET_ACCESS_KEY
         fromService:
           type: web
           name: camshop-api
-          envVarKey: AWS_SECRET_ACCESS_KEY
-      - key: AWS_STORAGE_BUCKET_NAME
+          envVarKey: R2_SECRET_ACCESS_KEY
+      - key: R2_BUCKET_NAME
         fromService:
           type: web
           name: camshop-api
-          envVarKey: AWS_STORAGE_BUCKET_NAME
-      - key: AWS_S3_ENDPOINT_URL
+          envVarKey: R2_BUCKET_NAME
+      - key: R2_ENDPOINT_URL
         fromService:
           type: web
           name: camshop-api
-          envVarKey: AWS_S3_ENDPOINT_URL
-      - key: AWS_S3_REGION_NAME
+          envVarKey: R2_ENDPOINT_URL
+      - key: R2_REGION
         value: auto
       - key: R2_PUBLIC_BASE_URL
         fromService:

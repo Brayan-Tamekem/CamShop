@@ -29,11 +29,11 @@ directement dans les paramètres Vercel.
 | `CORS_ALLOWED_ORIGINS` | Origine HTTPS exacte du frontend, sans chemin |
 | `CSRF_TRUSTED_ORIGINS` | Origine HTTPS du domaine admin/API si nécessaire |
 | `MEDIA_STORAGE` | `r2` |
-| `AWS_ACCESS_KEY_ID` | Identifiant d'accès R2 |
-| `AWS_SECRET_ACCESS_KEY` | Secret R2 |
-| `AWS_STORAGE_BUCKET_NAME` | Nom du bucket R2 |
-| `AWS_S3_ENDPOINT_URL` | `https://<account-id>.r2.cloudflarestorage.com` |
-| `AWS_S3_REGION_NAME` | `auto` |
+| `R2_ACCESS_KEY_ID` | Identifiant d'accès R2 |
+| `R2_SECRET_ACCESS_KEY` | Secret R2 |
+| `R2_BUCKET_NAME` | Nom du bucket R2 |
+| `R2_ENDPOINT_URL` | `https://<account-id>.r2.cloudflarestorage.com` |
+| `R2_REGION` | `auto` |
 | `R2_PUBLIC_BASE_URL` | Origine HTTPS publique configurée pour le bucket, sans chemin |
 | `VERCEL_CRON_SECRET` | Secret aléatoire utilisé pour protéger la tâche périodique |
 | `CRON_SECRET` | La même valeur que `VERCEL_CRON_SECRET`, pour l'en-tête Cron Vercel |

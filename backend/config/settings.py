@@ -155,10 +155,10 @@ STORAGES = {
 }
 if MEDIA_STORAGE == "r2":
     required_r2_settings = (
-        "AWS_ACCESS_KEY_ID",
-        "AWS_SECRET_ACCESS_KEY",
-        "AWS_STORAGE_BUCKET_NAME",
-        "AWS_S3_ENDPOINT_URL",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET_NAME",
+        "R2_ENDPOINT_URL",
         "R2_PUBLIC_BASE_URL",
     )
     missing_r2_settings = [
@@ -170,11 +170,11 @@ if MEDIA_STORAGE == "r2":
             + ", ".join(missing_r2_settings)
         )
     INSTALLED_APPS.append("storages")
-    AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
-    AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
-    AWS_STORAGE_BUCKET_NAME = os.environ["AWS_STORAGE_BUCKET_NAME"]
-    AWS_S3_ENDPOINT_URL = os.environ["AWS_S3_ENDPOINT_URL"]
-    AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "auto")
+    AWS_ACCESS_KEY_ID = os.environ["R2_ACCESS_KEY_ID"]
+    AWS_SECRET_ACCESS_KEY = os.environ["R2_SECRET_ACCESS_KEY"]
+    AWS_STORAGE_BUCKET_NAME = os.environ["R2_BUCKET_NAME"]
+    AWS_S3_ENDPOINT_URL = os.environ["R2_ENDPOINT_URL"]
+    AWS_S3_REGION_NAME = os.getenv("R2_REGION", "auto")
     R2_PUBLIC_BASE_URL = os.environ["R2_PUBLIC_BASE_URL"].rstrip("/")
     R2_PUBLIC_URL_PARTS = urlsplit(R2_PUBLIC_BASE_URL)
     if (

@@ -42,11 +42,11 @@ R2. Les autres paramètres sont saisis dans Render :
 | --- | --- |
 | `DATABASE_URL` | URL Neon pooled (`-pooler`, SSL requis) |
 | `CORS_ALLOWED_ORIGINS` | Origine HTTPS exacte du frontend, sans chemin ni slash final |
-| `AWS_ACCESS_KEY_ID` | Access Key ID d'un jeton R2 restreint au bucket |
-| `AWS_SECRET_ACCESS_KEY` | Secret associé au jeton R2 |
-| `AWS_STORAGE_BUCKET_NAME` | Nom du bucket d'images |
-| `AWS_S3_ENDPOINT_URL` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` |
-| `AWS_S3_REGION_NAME` | `auto` |
+| `R2_ACCESS_KEY_ID` | Access Key ID d'un jeton R2 restreint au bucket |
+| `R2_SECRET_ACCESS_KEY` | Secret associé au jeton R2 |
+| `R2_BUCKET_NAME` | Nom du bucket d'images |
+| `R2_ENDPOINT_URL` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` |
+| `R2_REGION` | `auto` |
 | `R2_PUBLIC_BASE_URL` | Origine HTTPS du domaine public R2, sans chemin ni slash final |
 | `DELAI_CONFIRMATION_MINUTES` | Facultatif; `10080` par défaut |
 
