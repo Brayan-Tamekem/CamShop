@@ -24,8 +24,10 @@ pip install -r requirements.txt
 Pour le développement local, copier `.env.example` en `.env` et configurer les
 variables locales. Si `DATABASE_URL` est omise, le backend utilise SQLite.
 
-Le déploiement du backend sur Vercel, les variables Neon/R2 et le Cron sont
-décrits dans [`docs/deploiement-backend-vercel.md`](docs/deploiement-backend-vercel.md).
+Le déploiement du backend sur Render est décrit dans
+[`docs/deploiement-backend-render.md`](docs/deploiement-backend-render.md).
+La configuration Vercel reste documentée dans
+[`docs/deploiement-backend-vercel.md`](docs/deploiement-backend-vercel.md).
 
 ### Frontend (Node)
 

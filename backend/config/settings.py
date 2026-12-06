@@ -23,9 +23,10 @@ load_dotenv(BASE_DIR / ".env")
 
 DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
 VERCEL = os.getenv("VERCEL") == "1"
+RENDER = os.getenv("RENDER") == "true"
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
-    if VERCEL or not DEBUG:
+    if VERCEL or RENDER or not DEBUG:
         raise ImproperlyConfigured("SECRET_KEY doit être défini dans l'environnement.")
     SECRET_KEY = "camshop-local-development-only"
 
@@ -36,6 +37,8 @@ ALLOWED_HOSTS = [
 ]
 if os.getenv("VERCEL_URL"):
     ALLOWED_HOSTS.append(os.environ["VERCEL_URL"].strip())
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"].strip())
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
@@ -82,6 +85,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -138,6 +142,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_STORAGE = os.getenv("MEDIA_STORAGE", "local").strip().lower()
 if VERCEL and MEDIA_STORAGE != "r2":
     raise ImproperlyConfigured("MEDIA_STORAGE=r2 est requis sur Vercel.")
+if RENDER and MEDIA_STORAGE != "r2":
+    raise ImproperlyConfigured("MEDIA_STORAGE=r2 est requis sur Render.")
 
 STORAGES = {
     "default": {
@@ -231,6 +237,10 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
+if not DEBUG:
+    STORAGES["staticfiles"] = {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    }
 
 
 # Email

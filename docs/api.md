@@ -601,9 +601,9 @@ lieu à `REMBOURSE` et, pour l'échéance, à la commande `REMBOURSEE`.
    l'API ne fournit que des décomptes de tables.
 3. Le rôle devient `VENDEUR` à la validation par un modérateur; les fonctions
    vendeur exigent un profil `VALIDE`.
-4. Les photos sont stockées dans Cloudflare R2 en production Vercel. Il faut
-   configurer les variables R2 et le domaine public documentés dans
-   [`deploiement-backend-vercel.md`](deploiement-backend-vercel.md).
+4. Les photos sont stockées dans Cloudflare R2 en production. Il faut
+   configurer les variables R2 et le domaine public documentés dans le guide de
+   déploiement de la plateforme choisie.
 5. Aucune migration n'est créée ou exécutée par le déploiement. La base Neon
    doit déjà avoir le schéma correspondant aux migrations versionnées; toute
    opération sur la base partagée nécessite l'accord des responsables.
