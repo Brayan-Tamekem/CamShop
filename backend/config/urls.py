@@ -18,10 +18,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from .views import health
 from paiements.views import ExpirerPaiementsCronView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/health/", health, name="health"),
     path("api/auth/", include("comptes.urls")),
     path("api/", include("comptes.api_urls")),
     path("api/", include("catalogue.urls")),

@@ -110,6 +110,12 @@ historique d'exécutions et ses journaux dans Render.
 5. Vérifie l'historique du Cron et que les statuts des paiements échus sont
    traités.
 
+Pour surveiller le service depuis un outil externe, configure une requête
+`GET https://<service>.onrender.com/api/health/`. Cette route renvoie
+`{"status":"ok"}` sans interroger la base de données. Un appel périodique
+depuis cron-job.org peut réduire les périodes d'inactivité, mais ne garantit
+pas une disponibilité permanente et ne remplace pas les limites du plan Render.
+
 Après la première configuration, les mises à jour de la branche choisie
 redéploient automatiquement les services Render. Le contrat API est décrit
 dans [`api.md`](api.md).
