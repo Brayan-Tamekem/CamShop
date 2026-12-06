@@ -6,9 +6,11 @@ from django.core.files.base import ContentFile
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 from PIL import Image
+from rest_framework.test import APIClient
 from storages.backends.s3 import S3Storage
 
 from catalogue.management.commands.seed_catalogue import (
+    DEMO_PASSWORD,
     _download_product_image,
     _storage_for_seed,
 )
@@ -132,16 +134,39 @@ class SeedCatalogueTests(TestCase):
                     with product.photo.open("rb") as image_file:
                         with Image.open(image_file) as image:
                             self.assertEqual(image.format, "JPEG")
-                    self.assertFalse(product.vendeur.has_usable_password())
+                    self.assertTrue(product.vendeur.check_password(DEMO_PASSWORD))
+                    self.assertEqual(product.vendeur.telephone[:6], "237000")
+                    self.assertEqual(
+                        product.vendeur.profil_vendeur.numero_whatsapp[:6],
+                        "237000",
+                    )
+
+                login_response = APIClient().post(
+                    "/api/auth/connexion/",
+                    {
+                        "email": "atelier.mboa@example.test",
+                        "password": DEMO_PASSWORD,
+                    },
+                    format="json",
+                )
+                self.assertEqual(login_response.status_code, 200)
+                self.assertEqual(login_response.data["role"], Utilisateur.Role.VENDEUR)
 
                 original_names = set(
                     Produit.objects.values_list("nom", flat=True)
                 )
+                first_seller = Utilisateur.objects.get(
+                    email="atelier.mboa@example.test"
+                )
+                first_seller.set_password("MotDePasseModifie!2026")
+                first_seller.save(update_fields=("password",))
                 with patch(
                     "catalogue.management.commands.seed_catalogue._download_product_image"
                 ) as download_again:
                     call_command("seed_catalogue", stdout=StringIO())
                     download_again.assert_not_called()
+                first_seller.refresh_from_db()
+                self.assertTrue(first_seller.check_password("MotDePasseModifie!2026"))
 
                 custom_product = Produit.objects.get(nom="Sac cabas en toile")
                 custom_product.photo.save(

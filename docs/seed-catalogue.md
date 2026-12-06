@@ -3,14 +3,25 @@
 La commande Django `seed_catalogue` ajoute un catalogue cohérent de
 démonstration :
 
-- 4 vendeurs fictifs avec des profils validés;
+- 4 vendeurs fictifs avec des profils validés et des numéros réservés à la
+  démonstration (`237000000001` à `237000000004`);
 - 4 catégories;
 - 12 produits avec descriptions, prix en FCFA, stocks et photos Unsplash
   sélectionnées pour leur produit.
 
-Les comptes vendeurs utilisent des adresses réservées au domaine `.test` et
-n'ont pas de mot de passe utilisable. Ce sont des comptes de démonstration,
-pas des comptes de connexion.
+Les comptes vendeurs utilisent des adresses réservées au domaine `.test`. Pour
+se connecter à l'un de ces comptes :
+
+- E-mail : `atelier.mboa@example.test` (ou l'un des autres comptes listés dans
+  `VENDORS` dans la commande);
+- Mot de passe initial : `CamShopDemo2026!`;
+- Rôle : vendeur validé.
+
+Le seed donne ce mot de passe uniquement aux comptes de démonstration qui n'en
+ont pas encore d'utilisable; il ne réinitialise pas le mot de passe si celui-ci
+a déjà été changé. Il synchronise aussi les numéros de téléphone/WhatsApp
+fictifs sur les profils de démonstration déjà créés. Ne réutilise pas ce mot de
+passe partagé sur un compte réel.
 
 ## Exécuter la commande
 

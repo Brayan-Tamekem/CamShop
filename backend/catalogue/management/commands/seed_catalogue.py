@@ -17,38 +17,40 @@ from comptes.models import ProfilVendeur
 from catalogue.models import Categorie, Produit
 
 
+DEMO_PASSWORD = "CamShopDemo2026!"
+
 VENDORS = (
     {
         "email": "atelier.mboa@example.test",
         "nom": "Atelier Mboa",
-        "telephone": "237690000001",
+        "telephone": "237000000001",
         "boutique": "Mboa Style",
         "description": "Mode et accessoires inspirés du savoir-faire local.",
-        "whatsapp": "237690000001",
+        "whatsapp": "237000000001",
     },
     {
         "email": "maison.naya@example.test",
         "nom": "Maison Naya",
-        "telephone": "237690000002",
+        "telephone": "237000000002",
         "boutique": "Maison Naya",
         "description": "Objets utiles et décoration pour une maison chaleureuse.",
-        "whatsapp": "237690000002",
+        "whatsapp": "237000000002",
     },
     {
         "email": "tech.bassa@example.test",
         "nom": "Tech Bassa",
-        "telephone": "237690000003",
+        "telephone": "237000000003",
         "boutique": "Tech Bassa",
         "description": "Accessoires électroniques pratiques pour le quotidien.",
-        "whatsapp": "237690000003",
+        "whatsapp": "237000000003",
     },
     {
         "email": "racines.artisanat@example.test",
         "nom": "Racines & Artisanat",
-        "telephone": "237690000004",
+        "telephone": "237000000004",
         "boutique": "Racines & Artisanat",
         "description": "Petites séries artisanales et créations originales.",
-        "whatsapp": "237690000004",
+        "whatsapp": "237000000004",
     },
 )
 
@@ -275,6 +277,13 @@ class Command(BaseCommand):
                     role=User.Role.VENDEUR,
                 )
 
+            if not seller.has_usable_password():
+                seller.set_password(DEMO_PASSWORD)
+                seller.save(update_fields=("password",))
+            if seller.telephone != data["telephone"]:
+                seller.telephone = data["telephone"]
+                seller.save(update_fields=("telephone",))
+
             profile, _ = ProfilVendeur.objects.get_or_create(
                 utilisateur=seller,
                 defaults={
@@ -284,6 +293,9 @@ class Command(BaseCommand):
                     "statut": ProfilVendeur.Statut.VALIDE,
                 },
             )
+            if profile.numero_whatsapp != data["whatsapp"]:
+                profile.numero_whatsapp = data["whatsapp"]
+                profile.save(update_fields=("numero_whatsapp",))
             if profile.statut != ProfilVendeur.Statut.VALIDE:
                 profile.statut = ProfilVendeur.Statut.VALIDE
                 profile.save(update_fields=("statut",))
