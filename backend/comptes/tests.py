@@ -100,3 +100,115 @@ class CompteEtModerationTests(TestCase):
         self.assertEqual(response.data["role"], Utilisateur.Role.MODERATEUR)
         self.assertNotIn("password", response.data)
         self.assertIsInstance(api.get("/api/admin/moderateurs/").data, list)
+
+
+class InscriptionConnexionTests(TestCase):
+    def setUp(self):
+        self.api = APIClient()
+
+    def inscrire(self, **overrides):
+        data = {
+            "nom": "Amina",
+            "email": "amina@example.com",
+            "telephone": "237600000000",
+            "password": "motdepasse-123",
+        }
+        data.update(overrides)
+        return self.api.post("/api/auth/inscription/", data, format="json")
+
+    def test_inscription_normalise_email_et_cree_un_client(self):
+        response = self.inscrire(email="Amina@Example.COM")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["email"], "amina@example.com")
+        utilisateur = Utilisateur.objects.get(email="amina@example.com")
+        self.assertEqual(utilisateur.username, "amina@example.com")
+        self.assertEqual(utilisateur.role, Utilisateur.Role.CLIENT)
+        self.assertTrue(utilisateur.check_password("motdepasse-123"))
+
+    def test_inscription_refuse_un_email_deja_utilise_sans_tenir_compte_de_la_casse(self):
+        self.inscrire()
+
+        response = self.inscrire(email="AMINA@EXAMPLE.COM")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.data["email"][0],
+            "Cette adresse e-mail est déjà associée à un compte.",
+        )
+
+    def test_inscription_refuse_un_telephone_absent_ou_invalide(self):
+        registration_without_phone = {
+            "nom": "Amina",
+            "email": "sans-telephone@example.com",
+            "password": "motdepasse-123",
+        }
+        missing_phone_field_response = self.api.post(
+            "/api/auth/inscription/",
+            registration_without_phone,
+            format="json",
+        )
+        missing_phone_response = self.inscrire(telephone="")
+        invalid_phone_response = self.inscrire(
+            email="autre@example.com",
+            telephone="2371234",
+        )
+
+        self.assertEqual(missing_phone_field_response.status_code, 400)
+        self.assertEqual(
+            missing_phone_field_response.data["telephone"][0],
+            "Le téléphone est obligatoire.",
+        )
+        self.assertEqual(missing_phone_response.status_code, 400)
+        self.assertEqual(
+            missing_phone_response.data["telephone"][0],
+            "Le téléphone est obligatoire.",
+        )
+        self.assertEqual(invalid_phone_response.status_code, 400)
+        self.assertEqual(
+            invalid_phone_response.data["telephone"][0],
+            "Le téléphone doit être au format 237XXXXXXXXX (12 chiffres).",
+        )
+
+    def test_inscription_refuse_une_adresse_email_invalide(self):
+        response = self.inscrire(email="adresse-invalide")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.data["email"][0],
+            "Saisissez une adresse e-mail valide.",
+        )
+
+    def test_connexion_accepte_une_casse_d_email_differente(self):
+        self.inscrire()
+
+        response = self.api.post(
+            "/api/auth/connexion/",
+            {"email": "AMINA@EXAMPLE.COM", "password": "motdepasse-123"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["role"], Utilisateur.Role.CLIENT)
+        self.assertEqual(response.data["nom"], "Amina")
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+
+    def test_connexion_retourne_une_erreur_francaise_generique(self):
+        self.inscrire()
+        wrong_password = self.api.post(
+            "/api/auth/connexion/",
+            {"email": "amina@example.com", "password": "incorrect"},
+            format="json",
+        )
+        unknown_email = self.api.post(
+            "/api/auth/connexion/",
+            {"email": "inconnu@example.com", "password": "incorrect"},
+            format="json",
+        )
+
+        expected_message = "Adresse e-mail ou mot de passe incorrect."
+        self.assertEqual(wrong_password.status_code, 401)
+        self.assertEqual(unknown_email.status_code, 401)
+        self.assertEqual(wrong_password.data["detail"], expected_message)
+        self.assertEqual(unknown_email.data["detail"], expected_message)

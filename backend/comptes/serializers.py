@@ -1,16 +1,42 @@
+from django.core.validators import EmailValidator
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import ProfilVendeur, Utilisateur
 
 
 class InscriptionClientSerializer(serializers.ModelSerializer):
     nom = serializers.CharField(source="first_name")
+    email = serializers.EmailField(
+        validators=[EmailValidator(message="Saisissez une adresse e-mail valide.")],
+        error_messages={
+            "blank": "L'adresse e-mail est obligatoire.",
+            "required": "L'adresse e-mail est obligatoire.",
+        },
+    )
+    telephone = serializers.RegexField(
+        regex=r"^237\d{9}$",
+        required=True,
+        error_messages={
+            "blank": "Le téléphone est obligatoire.",
+            "invalid": "Le téléphone doit être au format 237XXXXXXXXX (12 chiffres).",
+            "required": "Le téléphone est obligatoire.",
+        },
+    )
     password = serializers.CharField(write_only=True, min_length=8)
 
     class Meta:
         model = Utilisateur
         fields = ("nom", "email", "telephone", "password")
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+        if Utilisateur.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError(
+                "Cette adresse e-mail est déjà associée à un compte."
+            )
+        return email
 
     def create(self, validated_data):
         email = validated_data["email"]
@@ -143,7 +169,21 @@ class ModerateurSerializer(serializers.ModelSerializer):
 
 class ConnexionSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
-        data = super().validate(attrs)
+        email = attrs[self.username_field].strip()
+        matching_users = list(
+            Utilisateur.objects.filter(email__iexact=email)[:2]
+        )
+        if len(matching_users) != 1:
+            raise AuthenticationFailed(
+                "Adresse e-mail ou mot de passe incorrect."
+            )
+        attrs[self.username_field] = matching_users[0].email
+        try:
+            data = super().validate(attrs)
+        except AuthenticationFailed as exc:
+            raise AuthenticationFailed(
+                "Adresse e-mail ou mot de passe incorrect."
+            ) from exc
         data["role"] = self.user.role
         data["nom"] = self.user.first_name
         return data

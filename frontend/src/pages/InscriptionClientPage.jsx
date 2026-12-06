@@ -74,6 +74,14 @@ export default function InscriptionClientPage() {
             required
             autoComplete="tel"
             placeholder="237XXXXXXXXX"
+            pattern="237[0-9]{9}"
+            onInvalid={(event) => {
+              const message = event.currentTarget.validity.valueMissing
+                ? "Le téléphone est obligatoire."
+                : "Le téléphone doit être au format 237XXXXXXXXX (12 chiffres).";
+              event.currentTarget.setCustomValidity(message);
+            }}
+            onInput={(event) => event.currentTarget.setCustomValidity("")}
           />
           <FormField
             id="password"

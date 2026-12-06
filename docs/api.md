@@ -57,7 +57,9 @@ de compte ne requièrent pas de session.
 ```
 
 - **Erreurs** : `400` champs invalides, email déjà utilisé ou mot de passe de
-  moins de 8 caractères.
+  moins de 8 caractères. Le téléphone est obligatoire au format
+  `237XXXXXXXXX` (12 chiffres). L'adresse e-mail est enregistrée en minuscules;
+  une adresse déjà utilisée est détectée sans tenir compte de la casse.
 
 ### `POST /api/auth/connexion/`
 
@@ -67,6 +69,10 @@ de compte ne requièrent pas de session.
 ```json
 {"email": "amina@example.com", "password": "motdepasse"}
 ```
+
+- La connexion ne tient pas compte de la casse de l'adresse e-mail. Si les
+  identifiants sont incorrects ou le compte inexistant/inactif, l'API renvoie
+  `401` avec le message générique `Adresse e-mail ou mot de passe incorrect.`
 
 - **Réponse `200`** :
 

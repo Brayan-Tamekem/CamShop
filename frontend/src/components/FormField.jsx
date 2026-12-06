@@ -12,6 +12,7 @@ export default function FormField({
   autoComplete,
   placeholder,
   onInvalid,
+  onInput,
 }) {
   return (
     <label className="form-field" htmlFor={id}>
@@ -28,6 +29,7 @@ export default function FormField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         onInvalid={onInvalid}
+        onInput={onInput}
       />
     </label>
   );
