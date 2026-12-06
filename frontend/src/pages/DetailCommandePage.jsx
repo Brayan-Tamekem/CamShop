@@ -34,6 +34,9 @@ export default function DetailCommandePage() {
         if (!data || !Number.isInteger(data.id) || !Array.isArray(data.lignes)) {
           throw new Error("La réponse de l'API pour cette commande est invalide.");
         }
+        if (String(data.id) !== id) {
+          throw new Error("La réponse de l'API ne correspond pas à cette commande.");
+        }
         if (active) setOrder(data);
       })
       .catch((requestError) => {
@@ -56,6 +59,9 @@ export default function DetailCommandePage() {
       const updatedOrder = confirmationType === "WHATSAPP"
         ? await confirmWhatsAppOrderReceipt(id)
         : await confirmMobilePaymentCode(id, code);
+      if (!updatedOrder || updatedOrder.id !== order.id) {
+        throw new Error("La réponse de mise à jour de la commande est invalide.");
+      }
       setOrder(updatedOrder);
       setCode("");
       setSuccess(
@@ -94,7 +100,7 @@ export default function DetailCommandePage() {
               </div>
               <dl className="detail-list">
                 <div><dt>Date</dt><dd>{formatDate(order.date_creation)}</dd></div>
-                <div><dt>Vendeur</dt><dd>#{order.vendeur_id}</dd></div>
+                <div><dt>Vendeur</dt><dd>{order.vendeur_nom_boutique ?? "Boutique"}</dd></div>
                 <div><dt>Adresse de livraison</dt><dd>{order.adresse_livraison}</dd></div>
                 <div><dt>Total</dt><dd>{Number(order.total).toLocaleString("fr-FR")} FCFA</dd></div>
               </dl>
@@ -102,7 +108,7 @@ export default function DetailCommandePage() {
               <ul>
                 {order.lignes.map((line, index) => (
                   <li key={`${line.produit_id}-${index}`}>
-                    Produit #{line.produit_id} × {line.quantite} · {Number(line.prix_unitaire).toLocaleString("fr-FR")} FCFA l'unité
+                    {line.produit_nom ?? "Article"} × {line.quantite} · {Number(line.prix_unitaire).toLocaleString("fr-FR")} FCFA l'unité
                   </li>
                 ))}
               </ul>

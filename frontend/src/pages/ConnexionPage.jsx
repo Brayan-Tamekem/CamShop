@@ -6,6 +6,18 @@ import FormField from "../components/FormField.jsx";
 import Message from "../components/Message.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
+function getLoginDestination(role, requestedPath, getHomePath) {
+  if (
+    typeof requestedPath === "string" &&
+    requestedPath.startsWith("/") &&
+    !requestedPath.startsWith("//") &&
+    requestedPath !== "/connexion"
+  ) {
+    return requestedPath;
+  }
+  return getHomePath(role);
+}
+
 export default function ConnexionPage() {
   const { signIn, getHomePath, getErrorMessage, user } = useAuth();
   const location = useLocation();
@@ -16,8 +28,13 @@ export default function ConnexionPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (user) navigate(getHomePath(user.role), { replace: true });
-  }, [getHomePath, navigate, user]);
+    if (user) {
+      navigate(
+        getLoginDestination(user.role, location.state?.from, getHomePath),
+        { replace: true },
+      );
+    }
+  }, [getHomePath, location.state?.from, navigate, user]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -25,7 +42,10 @@ export default function ConnexionPage() {
     setLoading(true);
     try {
       const session = await signIn({ email, password });
-      navigate(getHomePath(session.role), { replace: true });
+      navigate(
+        getLoginDestination(session.role, location.state?.from, getHomePath),
+        { replace: true },
+      );
     } catch (requestError) {
       setError(getErrorMessage(requestError));
     } finally {

@@ -23,6 +23,8 @@ function isOrder(order) {
     Number.isInteger(order.id) &&
     Number.isInteger(order.client_id) &&
     Number.isInteger(order.vendeur_id) &&
+    typeof order.client_nom === "string" &&
+    typeof order.vendeur_nom_boutique === "string" &&
     Number.isInteger(order.total) &&
     typeof order.date_creation === "string" &&
     orderModes.has(order.mode) &&
@@ -32,6 +34,7 @@ function isOrder(order) {
       (line) =>
         line &&
         Number.isInteger(line.produit_id) &&
+        typeof line.produit_nom === "string" &&
         Number.isInteger(line.quantite) &&
         Number.isInteger(line.prix_unitaire),
     )
@@ -137,8 +140,8 @@ export default function AdminCommandesPage() {
                       <tr key={order.id}>
                         <td>#{order.id}</td>
                         <td>{formatDate(order.date_creation)}</td>
-                        <td>#{order.client_id}</td>
-                        <td>#{order.vendeur_id}</td>
+                        <td>{order.client_nom}</td>
+                        <td>{order.vendeur_nom_boutique}</td>
                         <td>{order.mode}</td>
                         <td>{order.total.toLocaleString("fr-FR")} FCFA</td>
                         <td>
@@ -157,7 +160,7 @@ export default function AdminCommandesPage() {
                             <ul>
                               {order.lignes.map((line) => (
                                 <li key={line.produit_id}>
-                                  Produit #{line.produit_id} × {line.quantite}{" "}
+                                  {line.produit_nom} × {line.quantite}{" "}
                                   ·{" "}
                                   {line.prix_unitaire.toLocaleString("fr-FR")}{" "}
                                   FCFA

@@ -1,6 +1,9 @@
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
@@ -164,10 +167,21 @@ class AdminStatistiquesView(APIView):
     permission_classes = [permissions.IsAuthenticated, EstAdmin]
 
     def get(self, request):
+        depuis = timezone.now() - timedelta(days=30)
         return Response(
             {
                 "utilisateurs": Utilisateur.objects.count(),
+                "nouveaux_utilisateurs_30j": Utilisateur.objects.filter(
+                    date_joined__gte=depuis
+                ).count(),
                 "produits": Produit.objects.count(),
+                "produits_actifs": Produit.objects.filter(actif=True).count(),
                 "commandes": Commande.objects.count(),
+                "commandes_30j": Commande.objects.filter(
+                    date_creation__gte=depuis
+                ).count(),
+                "commandes_en_attente": Commande.objects.filter(
+                    statut=Commande.Statut.EN_ATTENTE
+                ).count(),
             }
         )

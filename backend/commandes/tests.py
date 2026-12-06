@@ -116,6 +116,30 @@ class CommandeWorkflowTests(TestCase):
         self.assertEqual(self.produit.stock, 5)
         self.assertEqual(self.produit_autre_vendeur.stock, 3)
         self.assertNotIn("code_confirmation", response.data[0])
+        self.assertEqual(response.data[0]["vendeur_nom_boutique"], "Vendeur")
+        self.assertIsNone(response.data[0]["client_nom"])
+        self.assertEqual(response.data[0]["lignes"][0]["produit_nom"], "Sac")
+
+    def test_vendeur_et_admin_voient_nom_client_mais_pas_telephone(self):
+        creation = self.api.post(
+            "/api/commandes/",
+            self.payload(),
+            format="json",
+        )
+        commande_id = creation.data[0]["id"]
+
+        vendeur_api = APIClient()
+        vendeur_api.force_authenticate(user=self.vendeur)
+        vendeur_response = vendeur_api.get(f"/api/commandes/{commande_id}/")
+
+        admin_api = APIClient()
+        admin_api.force_authenticate(user=self.admin)
+        admin_response = admin_api.get(f"/api/commandes/{commande_id}/")
+
+        self.assertEqual(vendeur_response.data["client_nom"], "Client")
+        self.assertEqual(admin_response.data["client_nom"], "Client")
+        self.assertNotIn("client_telephone", vendeur_response.data)
+        self.assertNotIn("client_telephone", admin_response.data)
 
     def test_acceptation_reverifie_et_deduit_le_stock(self):
         premiere = self.api.post(

@@ -23,7 +23,7 @@ function groupCartBySeller(items) {
       groups.set(key, {
         key,
         vendeur_id: item.vendeur_id,
-        label: item.vendeur || `Vendeur #${item.vendeur_id}`,
+        label: item.vendeur || "Boutique",
         items: [],
         total: 0,
       });
@@ -251,7 +251,6 @@ export default function PasserCommandePage() {
     </AppShell>
   );
 }
-
 
 
 

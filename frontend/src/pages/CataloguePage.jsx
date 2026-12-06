@@ -14,6 +14,8 @@ function isProduct(product) {
     Number.isInteger(product.id) &&
     Number.isInteger(product.vendeur_id) &&
     Number.isInteger(product.categorie_id) &&
+    typeof product.vendeur_nom_boutique === "string" &&
+    typeof product.categorie_nom === "string" &&
     typeof product.nom === "string" &&
     typeof product.description === "string" &&
     Number.isInteger(product.prix) &&
@@ -71,10 +73,6 @@ export default function CataloguePage() {
     };
   }, []);
 
-  const categoryNames = useMemo(
-    () => new Map(categories.map((item) => [item.id, item.nom])),
-    [categories],
-  );
   const filteredProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("fr");
     const min = minimumPrice === "" ? 0 : Number(minimumPrice);
@@ -84,7 +82,7 @@ export default function CataloguePage() {
     return products.filter((product) => {
       const matchesQuery =
         !normalizedQuery ||
-        `${product.nom} ${product.description} ${product.vendeur_id}`
+        `${product.nom} ${product.description} ${product.vendeur_nom_boutique}`
           .toLocaleLowerCase("fr")
           .includes(normalizedQuery);
       return (
@@ -102,10 +100,8 @@ export default function CataloguePage() {
     .slice((page - 1) * pageSize, page * pageSize)
     .map((product) => ({
       ...product,
-      categorie:
-        categoryNames.get(product.categorie_id) ??
-        `Catégorie #${product.categorie_id}`,
-      vendeur: `Vendeur #${product.vendeur_id}`,
+      vendeur: product.vendeur_nom_boutique,
+      categorie: product.categorie_nom,
     }));
 
   function updateFilter(setter) {
@@ -215,8 +211,21 @@ export default function CataloguePage() {
             <Message type="success">{confirmation}</Message>
             <Message type="error">{error}</Message>
             {loading && (
-              <div className="loading-panel" role="status">
-                Chargement du catalogue…
+              <div
+                className="product-grid product-grid--skeleton"
+                role="status"
+                aria-label="Chargement des produits"
+              >
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div className="product-skeleton" key={index} aria-hidden="true">
+                    <div className="product-skeleton-art skeleton-shimmer" />
+                    <div className="product-skeleton-copy">
+                      <span className="skeleton-line skeleton-line--short skeleton-shimmer" />
+                      <span className="skeleton-line skeleton-shimmer" />
+                      <span className="skeleton-line skeleton-line--price skeleton-shimmer" />
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
             {!loading && !error && visibleProducts.length > 0 && (

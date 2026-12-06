@@ -27,7 +27,9 @@ from .services import creer_commandes, deduire_stock_commande
 
 def _commandes_queryset():
     return (
-        Commande.objects.select_related("client", "vendeur", "paiement")
+        Commande.objects.select_related(
+            "client", "vendeur", "vendeur__profil_vendeur", "paiement"
+        )
         .prefetch_related("lignes__produit")
         .order_by("-date_creation", "-id")
     )

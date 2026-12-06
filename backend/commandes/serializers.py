@@ -60,15 +60,18 @@ class CreationCommandeSerializer(serializers.Serializer):
 
 class LigneCommandeSerializer(serializers.ModelSerializer):
     produit_id = serializers.IntegerField(read_only=True)
+    produit_nom = serializers.CharField(source="produit.nom", read_only=True)
 
     class Meta:
         model = LigneCommande
-        fields = ("produit_id", "quantite", "prix_unitaire")
+        fields = ("produit_id", "produit_nom", "quantite", "prix_unitaire")
 
 
 class CommandeSerializer(serializers.ModelSerializer):
     client_id = serializers.IntegerField(read_only=True)
+    client_nom = serializers.SerializerMethodField()
     vendeur_id = serializers.IntegerField(read_only=True)
+    vendeur_nom_boutique = serializers.SerializerMethodField()
     lignes = LigneCommandeSerializer(many=True, read_only=True)
     code_confirmation = serializers.SerializerMethodField()
 
@@ -77,7 +80,9 @@ class CommandeSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "client_id",
+            "client_nom",
             "vendeur_id",
+            "vendeur_nom_boutique",
             "mode",
             "statut",
             "total",
@@ -86,6 +91,25 @@ class CommandeSerializer(serializers.ModelSerializer):
             "lignes",
             "code_confirmation",
         )
+
+    def get_client_nom(self, commande):
+        request = self.context.get("request")
+        if (
+            request
+            and request.user.is_authenticated
+            and (
+                request.user.role == "ADMIN"
+                or commande.vendeur_id == request.user.id
+            )
+        ):
+            return commande.client.get_full_name() or "Client"
+        return None
+
+    def get_vendeur_nom_boutique(self, commande):
+        profil = getattr(commande.vendeur, "profil_vendeur", None)
+        if profil and profil.nom_boutique:
+            return profil.nom_boutique
+        return "Boutique"
 
     def get_code_confirmation(self, commande):
         request = self.context.get("request")

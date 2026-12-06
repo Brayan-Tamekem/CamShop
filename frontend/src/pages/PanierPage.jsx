@@ -16,7 +16,7 @@ export default function PanierPage() {
     if (!byVendor.has(key)) {
       byVendor.set(key, {
         key,
-        label: item.vendeur || `Vendeur #${item.vendeur_id}`,
+        label: item.vendeur || "Boutique",
         items: [],
       });
     }

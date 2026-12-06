@@ -2,6 +2,7 @@ import React from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import RoleRoute from "./components/RoleRoute.jsx";
 import { getHomePath, useAuth } from "./context/AuthContext.jsx";
+import AccessDeniedPage from "./pages/AccessDeniedPage.jsx";
 import CataloguePage from "./pages/CataloguePage.jsx";
 import ConnexionPage from "./pages/ConnexionPage.jsx";
 import DetailProduitPage from "./pages/DetailProduitPage.jsx";
@@ -31,6 +32,7 @@ import PaiementsVendeurPage from "./pages/PaiementsVendeurPage.jsx";
 
 function HomeRedirect() {
   const { user } = useAuth();
+  if (!user) return <Navigate to="/catalogue" replace />;
   return <Navigate to={getHomePath(user?.role)} replace />;
 }
 
@@ -49,6 +51,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/connexion" element={<ConnexionPage />} />
+      <Route path="/acces-refuse" element={<AccessDeniedPage />} />
       <Route path="/inscription" element={<InscriptionClientPage />} />
       <Route path="/vendeur/devenir" element={<InscriptionVendeurPage />} />
       <Route path="/catalogue" element={<CataloguePage />} />

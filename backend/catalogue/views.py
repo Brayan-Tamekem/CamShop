@@ -60,9 +60,13 @@ class ProduitPublicListView(generics.ListAPIView):
 
     def get_queryset(self):
         if self.request.user.is_authenticated and self.request.user.role == Utilisateur.Role.ADMIN:
-            return Produit.objects.select_related("vendeur", "categorie").order_by("id")
+            return Produit.objects.select_related(
+                "vendeur", "vendeur__profil_vendeur", "categorie"
+            ).order_by("id")
         return (
-            Produit.objects.select_related("vendeur", "categorie")
+            Produit.objects.select_related(
+                "vendeur", "vendeur__profil_vendeur", "categorie"
+            )
             .filter(
                 vendeur__is_active=True,
                 vendeur__profil_vendeur__statut="VALIDE",
@@ -77,7 +81,9 @@ class ProduitPublicDetailView(generics.RetrieveAPIView):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        queryset = Produit.objects.select_related("vendeur", "categorie")
+        queryset = Produit.objects.select_related(
+            "vendeur", "vendeur__profil_vendeur", "categorie"
+        )
         user = self.request.user
         if user.is_authenticated and user.role == Utilisateur.Role.ADMIN:
             return queryset
@@ -108,7 +114,7 @@ class VendeurProduitListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         return (
             Produit.objects.filter(vendeur=self.request.user)
-            .select_related("vendeur", "categorie")
+            .select_related("vendeur", "vendeur__profil_vendeur", "categorie")
             .order_by("id")
         )
 
@@ -124,7 +130,7 @@ class VendeurProduitDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return (
             Produit.objects.filter(vendeur=self.request.user)
-            .select_related("vendeur", "categorie")
+            .select_related("vendeur", "vendeur__profil_vendeur", "categorie")
         )
 
     def perform_destroy(self, instance):

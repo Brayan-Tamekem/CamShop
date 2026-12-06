@@ -1,6 +1,8 @@
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from catalogue.models import Categorie, Produit
+from commandes.models import Commande
 from .models import ProfilVendeur, Utilisateur
 
 
@@ -100,6 +102,42 @@ class CompteEtModerationTests(TestCase):
         self.assertEqual(response.data["role"], Utilisateur.Role.MODERATEUR)
         self.assertNotIn("password", response.data)
         self.assertIsInstance(api.get("/api/admin/moderateurs/").data, list)
+
+    def test_statistiques_admin_exposent_des_indicateurs_explicites(self):
+        categorie = Categorie.objects.create(nom="Accessoires")
+        Produit.objects.create(
+            vendeur=Utilisateur.objects.create_user(
+                username="vendeur-stats@example.com",
+                email="vendeur-stats@example.com",
+                password="password-123",
+                role=Utilisateur.Role.VENDEUR,
+            ),
+            categorie=categorie,
+            nom="Sac",
+            prix=10000,
+            stock=2,
+            actif=True,
+        )
+        api = APIClient()
+        api.force_authenticate(user=self.admin)
+
+        response = api.get("/api/admin/statistiques/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            set(response.data),
+            {
+                "utilisateurs",
+                "nouveaux_utilisateurs_30j",
+                "produits",
+                "produits_actifs",
+                "commandes",
+                "commandes_30j",
+                "commandes_en_attente",
+            },
+        )
+        self.assertEqual(response.data["produits"], 1)
+        self.assertEqual(response.data["produits_actifs"], 1)
 
 
 class InscriptionConnexionTests(TestCase):

@@ -4,7 +4,6 @@ import AppShell from "../components/AppShell.jsx";
 import Message from "../components/Message.jsx";
 import PageIntro from "../components/PageIntro.jsx";
 import { getApiErrorMessage } from "../services/auth.js";
-import { getCategories } from "../services/catalogue.js";
 import { getSellerProducts } from "../services/seller.js";
 import { getMediaUrl } from "../services/api.js";
 
@@ -14,6 +13,8 @@ function isProduct(product) {
     Number.isInteger(product.id) &&
     Number.isInteger(product.vendeur_id) &&
     Number.isInteger(product.categorie_id) &&
+    typeof product.vendeur_nom_boutique === "string" &&
+    typeof product.categorie_nom === "string" &&
     typeof product.nom === "string" &&
     typeof product.description === "string" &&
     Number.isInteger(product.prix) &&
@@ -28,30 +29,21 @@ function isProduct(product) {
 export default function ProduitsVendeurPage() {
   const location = useLocation();
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    Promise.all([getSellerProducts(), getCategories()])
-      .then(([productData, categoryData]) => {
+    getSellerProducts()
+      .then((productData) => {
         if (
           !Array.isArray(productData) ||
-          !productData.every(isProduct) ||
-          !Array.isArray(categoryData) ||
-          !categoryData.every(
-            (item) =>
-              item &&
-              Number.isInteger(item.id) &&
-              typeof item.nom === "string",
-          )
+          !productData.every(isProduct)
         ) {
           throw new Error("La réponse de l'API des produits est invalide.");
         }
         if (active) {
           setProducts(productData);
-          setCategories(categoryData);
         }
       })
       .catch((requestError) => {
@@ -65,10 +57,6 @@ export default function ProduitsVendeurPage() {
       active = false;
     };
   }, []);
-
-  const categoryNames = new Map(
-    categories.map((item) => [item.id, item.nom]),
-  );
 
   return (
     <AppShell>
@@ -143,8 +131,7 @@ export default function ProduitsVendeurPage() {
                         </small>
                       </td>
                       <td>
-                        {categoryNames.get(product.categorie_id) ??
-                          `Catégorie #${product.categorie_id}`}
+                        {product.categorie_nom}
                       </td>
                       <td>{product.prix.toLocaleString("fr-FR")} FCFA</td>
                       <td>{product.stock}</td>

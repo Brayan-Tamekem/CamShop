@@ -38,6 +38,8 @@ function isOrder(order) {
     Number.isInteger(order.id) &&
     Number.isInteger(order.client_id) &&
     Number.isInteger(order.vendeur_id) &&
+    typeof order.client_nom === "string" &&
+    typeof order.vendeur_nom_boutique === "string" &&
     Number.isInteger(order.total) &&
     typeof order.date_creation === "string" &&
     orderModes.has(order.mode) &&
@@ -47,6 +49,7 @@ function isOrder(order) {
       (line) =>
         line &&
         Number.isInteger(line.produit_id) &&
+        typeof line.produit_nom === "string" &&
         Number.isInteger(line.quantite) &&
         Number.isInteger(line.prix_unitaire),
     )
@@ -60,21 +63,13 @@ function formatDate(value) {
     : date.toLocaleString("fr-FR");
 }
 
-function confirmationFor(statut, orderId) {
-  const messages = {
-    ACCEPTEE: `Accepter la commande #${orderId} ?`,
-    REFUSEE: `Refuser la commande #${orderId} ? Cette action est définitive.`,
-    EN_LIVRAISON: `Confirmer que la commande #${orderId} est en livraison ?`,
-  };
-  return window.confirm(messages[statut]);
-}
-
 export default function CommandesVendeurPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [pendingAction, setPendingAction] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -98,7 +93,6 @@ export default function CommandesVendeurPage() {
   }, []);
 
   async function changeStatus(order, statut) {
-    if (!confirmationFor(statut, order.id)) return;
     setError("");
     setConfirmation("");
     setBusyId(order.id);
@@ -115,6 +109,7 @@ export default function CommandesVendeurPage() {
         current.map((item) => (item.id === order.id ? updatedOrder : item)),
       );
       setConfirmation(`La commande #${order.id} est maintenant ${successLabels[statut]}.`);
+      setPendingAction(null);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError));
     } finally {
@@ -173,7 +168,7 @@ export default function CommandesVendeurPage() {
                         </Link>
                       </td>
                       <td>{formatDate(order.date_creation)}</td>
-                      <td>Client #{order.client_id}</td>
+                      <td>{order.client_nom}</td>
                       <td>{order.mode}</td>
                       <td>{order.total.toLocaleString("fr-FR")} FCFA</td>
                       <td><StatusBadge status={order.statut} /></td>
@@ -185,13 +180,37 @@ export default function CommandesVendeurPage() {
                               key={statut}
                               variant={statut === "REFUSEE" ? "danger" : "outline"}
                               disabled={busyId === order.id}
-                              onClick={() => changeStatus(order, statut)}
+                              onClick={() => setPendingAction({ order, statut })}
                             >
-                              {busyId === order.id
-                                ? "Mise à jour…"
-                                : transitionLabels[statut]}
+                              {transitionLabels[statut]}
                             </Button>
                           ))}
+                          {pendingAction?.order.id === order.id && (
+                            <div
+                              className="inline-confirmation"
+                              role="group"
+                              aria-label={`Confirmer ${transitionLabels[pendingAction.statut].toLowerCase()}`}
+                            >
+                              <span>
+                                Confirmer {transitionLabels[pendingAction.statut].toLowerCase()} la commande ?
+                              </span>
+                              <Button
+                                variant={pendingAction.statut === "REFUSEE" ? "danger" : "primary"}
+                                disabled={busyId === order.id}
+                                onClick={() => changeStatus(order, pendingAction.statut)}
+                              >
+                                {busyId === order.id ? "Mise à jour…" : "Confirmer"}
+                              </Button>
+                              <button
+                                type="button"
+                                className="text-button"
+                                disabled={busyId === order.id}
+                                onClick={() => setPendingAction(null)}
+                              >
+                                Annuler
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>

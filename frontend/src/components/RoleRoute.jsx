@@ -9,7 +9,7 @@ export default function RoleRoute({ allowedRoles, children }) {
   if (!user || !allowedRoles.includes(user.role)) {
     return (
       <Navigate
-        to="/connexion"
+        to={user ? "/acces-refuse" : "/connexion"}
         replace
         state={{ from: location.pathname }}
       />

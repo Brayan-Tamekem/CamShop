@@ -5,7 +5,7 @@ import Button from "../components/Button.jsx";
 import Message from "../components/Message.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { getApiErrorMessage } from "../services/auth.js";
-import { getCategories, getPublicProduct } from "../services/catalogue.js";
+import { getPublicProduct } from "../services/catalogue.js";
 import { getMediaUrl } from "../services/api.js";
 
 export default function DetailProduitPage() {
@@ -25,36 +25,28 @@ export default function DetailProduitPage() {
     setError("");
     setConfirmation("");
     setImageFailed(false);
-    Promise.all([getPublicProduct(id), getCategories()])
-      .then(([productData, categoryData]) => {
+    getPublicProduct(id)
+      .then((productData) => {
         if (
           !productData ||
           !Number.isInteger(productData.id) ||
           !Number.isInteger(productData.vendeur_id) ||
           !Number.isInteger(productData.categorie_id) ||
+          typeof productData.vendeur_nom_boutique !== "string" ||
+          typeof productData.categorie_nom !== "string" ||
           typeof productData.nom !== "string" ||
           typeof productData.description !== "string" ||
           !Number.isInteger(productData.prix) ||
           !Number.isInteger(productData.stock) ||
           typeof productData.actif !== "boolean" ||
           (productData.photo !== null &&
-            typeof productData.photo !== "string") ||
-          !Array.isArray(categoryData) ||
-          !categoryData.every(
-            (item) =>
-              item &&
-              Number.isInteger(item.id) &&
-              typeof item.nom === "string",
-          )
+            typeof productData.photo !== "string")
         ) {
           throw new Error("La réponse de l'API du produit est invalide.");
         }
         if (active) {
           setProduct(productData);
-          setCategoryName(
-            categoryData.find((item) => item.id === productData.categorie_id)
-              ?.nom ?? `Catégorie #${productData.categorie_id}`,
-          );
+          setCategoryName(productData.categorie_nom);
         }
       })
       .catch((requestError) => {
@@ -70,7 +62,11 @@ export default function DetailProduitPage() {
   }, [id]);
 
   function handleAdd() {
-    const added = addItem(product);
+    const added = addItem({
+      ...product,
+      vendeur: product.vendeur_nom_boutique,
+      categorie: categoryName,
+    });
     setConfirmation(
       added
         ? "Produit ajouté à votre panier."
@@ -116,7 +112,7 @@ export default function DetailProduitPage() {
                 <span className="product-category">{categoryName}</span>
                 <h1>{product.nom}</h1>
                 <p className="product-vendor">
-                  Vendu par <strong>Vendeur #{product.vendeur_id}</strong>
+                  Vendu par <strong>{product.vendeur_nom_boutique}</strong>
                 </p>
                 <p className="product-detail-description">
                   {product.description}

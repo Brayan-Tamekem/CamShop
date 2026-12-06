@@ -31,6 +31,8 @@ function isOrder(order) {
     Number.isInteger(order.id) &&
     Number.isInteger(order.client_id) &&
     Number.isInteger(order.vendeur_id) &&
+    typeof order.client_nom === "string" &&
+    typeof order.vendeur_nom_boutique === "string" &&
     Number.isInteger(order.total) &&
     typeof order.date_creation === "string" &&
     orderStatuses.has(order.statut) &&
@@ -164,7 +166,7 @@ export default function TableauBordVendeurPage() {
                       {recentOrders.map((order) => (
                         <tr key={order.id}>
                           <td>#{order.id}</td>
-                          <td>Client #{order.client_id}</td>
+                          <td>{order.client_nom}</td>
                           <td>{formatDate(order.date_creation)}</td>
                           <td>
                             {order.total.toLocaleString("fr-FR")} FCFA

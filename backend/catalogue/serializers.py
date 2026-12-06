@@ -18,6 +18,8 @@ class PhotoProduitField(serializers.ImageField):
 
 class ProduitSerializer(serializers.ModelSerializer):
     vendeur_id = serializers.IntegerField(source="vendeur.id", read_only=True)
+    vendeur_nom_boutique = serializers.SerializerMethodField()
+    categorie_nom = serializers.CharField(source="categorie.nom", read_only=True)
     categorie_id = serializers.PrimaryKeyRelatedField(
         source="categorie",
         queryset=Categorie.objects.all(),
@@ -29,7 +31,9 @@ class ProduitSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "vendeur_id",
+            "vendeur_nom_boutique",
             "categorie_id",
+            "categorie_nom",
             "nom",
             "description",
             "prix",
@@ -38,6 +42,12 @@ class ProduitSerializer(serializers.ModelSerializer):
             "actif",
         )
         read_only_fields = ("id", "vendeur_id")
+
+    def get_vendeur_nom_boutique(self, produit):
+        profil = getattr(produit.vendeur, "profil_vendeur", None)
+        if profil and profil.nom_boutique:
+            return profil.nom_boutique
+        return "Boutique"
 
 
 class ProduitAdminWriteSerializer(serializers.ModelSerializer):

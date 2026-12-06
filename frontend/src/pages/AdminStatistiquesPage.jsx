@@ -5,17 +5,33 @@ import PageIntro from "../components/PageIntro.jsx";
 import { getApiErrorMessage } from "../services/auth.js";
 import { getAdminStatistics } from "../services/administration.js";
 
-const metricLabels = {
-  utilisateurs: "Utilisateurs",
-  produits: "Produits",
-  commandes: "Commandes",
-};
+const metrics = [
+  { key: "utilisateurs", label: "Utilisateurs", hint: "Comptes inscrits" },
+  {
+    key: "nouveaux_utilisateurs_30j",
+    label: "Nouveaux utilisateurs",
+    hint: "30 derniers jours",
+  },
+  { key: "produits", label: "Produits", hint: "Toutes les fiches" },
+  { key: "produits_actifs", label: "Produits actifs", hint: "Visibles au catalogue" },
+  { key: "commandes", label: "Commandes", hint: "Toutes les commandes" },
+  {
+    key: "commandes_30j",
+    label: "Commandes récentes",
+    hint: "30 derniers jours",
+  },
+  {
+    key: "commandes_en_attente",
+    label: "À traiter",
+    hint: "Commandes en attente",
+  },
+];
 
 function isStatistics(data) {
   return (
     data &&
-    Object.keys(metricLabels).every(
-      (key) => Number.isInteger(data[key]) && data[key] >= 0,
+    metrics.every(
+      ({ key }) => Number.isInteger(data[key]) && data[key] >= 0,
     )
   );
 }
@@ -52,22 +68,33 @@ export default function AdminStatistiquesPage() {
         <PageIntro
           eyebrow="Administration"
           title="Tableau de bord"
-          description="Suivez les décomptes de la plateforme fournis par l'API."
+          description="Suivez les volumes et l’activité récente calculés par l’API."
         />
         <Message type="error">{error}</Message>
         {loading && (
-          <div className="loading-panel" role="status">
-            Chargement des statistiques…
+          <div
+            className="summary-grid summary-grid--skeleton"
+            role="status"
+            aria-label="Chargement des statistiques"
+          >
+            {metrics.map(({ key }) => (
+              <article className="summary-card" key={key} aria-hidden="true">
+                <span className="skeleton-line skeleton-line--short skeleton-shimmer" />
+                <span className="skeleton-line skeleton-line--metric skeleton-shimmer" />
+                <span className="skeleton-line skeleton-shimmer" />
+              </article>
+            ))}
           </div>
         )}
         {!loading && statistics && (
           <section className="summary-grid" aria-label="Statistiques de la plateforme">
-            {Object.entries(metricLabels).map(([key, label]) => (
+            {metrics.map(({ key, label, hint }) => (
               <article className="summary-card" key={key}>
                 <h2>{label}</h2>
                 <p className="admin-statistic-value">
                   {statistics[key].toLocaleString("fr-FR")}
                 </p>
+                <p className="statistic-hint">{hint}</p>
               </article>
             ))}
           </section>

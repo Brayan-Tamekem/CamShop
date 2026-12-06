@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getApiErrorMessage, login as loginRequest } from "../services/auth.js";
-import { setAccessToken } from "../services/api.js";
+import {
+  getApiErrorMessage,
+  login as loginRequest,
+} from "../services/auth.js";
+import { setAuthTokens } from "../services/api.js";
 
 const AuthContext = createContext(null);
 const sessionStorageKey = "camshop.auth";
@@ -18,7 +21,7 @@ export function getHomePath(role) {
     case "ADMIN":
       return "/admin/statistiques";
     default:
-      return "/connexion";
+      return "/catalogue";
   }
 }
 
@@ -34,7 +37,7 @@ function readSession() {
       typeof session.nom === "string" &&
       allowedRoles.has(session.role)
     ) {
-      setAccessToken(session.access);
+      setAuthTokens(session.access, session.refresh);
       return session;
     }
   } catch (error) {
@@ -52,17 +55,36 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     function handleExpiredSession() {
       sessionStorage.removeItem(sessionStorageKey);
-      setAccessToken(null);
+      setAuthTokens(null, null);
       setUser(null);
-      navigate("/connexion", { replace: true });
+      navigate("/connexion", {
+        replace: true,
+        state: { message: "Votre session a expiré. Veuillez vous reconnecter." },
+      });
+    }
+
+    function handleRefreshedTokens(event) {
+      const { access, refresh } = event.detail;
+      setUser((current) => {
+        if (!current) return current;
+        const updated = { ...current, access, refresh };
+        sessionStorage.setItem(sessionStorageKey, JSON.stringify(updated));
+        return updated;
+      });
     }
 
     window.addEventListener("camshop:session-expired", handleExpiredSession);
-    return () =>
+    window.addEventListener("camshop:tokens-refreshed", handleRefreshedTokens);
+    return () => {
       window.removeEventListener(
         "camshop:session-expired",
         handleExpiredSession,
       );
+      window.removeEventListener(
+        "camshop:tokens-refreshed",
+        handleRefreshedTokens,
+      );
+    };
   }, [navigate]);
 
   async function signIn(credentials) {
@@ -77,14 +99,14 @@ export function AuthProvider({ children }) {
     }
 
     sessionStorage.setItem(sessionStorageKey, JSON.stringify(session));
-    setAccessToken(session.access);
+    setAuthTokens(session.access, session.refresh);
     setUser(session);
     return session;
   }
 
   function signOut() {
     sessionStorage.removeItem(sessionStorageKey);
-    setAccessToken(null);
+    setAuthTokens(null, null);
     setUser(null);
     navigate("/connexion", { replace: true });
   }

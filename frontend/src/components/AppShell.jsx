@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
+
+const roleLabels = {
+  CLIENT: "Client",
+  VENDEUR: "Espace marchand",
+  MODERATEUR: "Modération",
+  ADMIN: "Administration",
+};
 
 const roleLinks = {
   CLIENT: [
@@ -37,6 +44,7 @@ export default function AppShell({ children }) {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = user ? roleLinks[user.role] ?? [] : [];
+  const hasWorkspace = Boolean(user && user.role !== "CLIENT");
 
   useEffect(() => {
     setMenuOpen(false);
@@ -54,7 +62,7 @@ export default function AppShell({ children }) {
   }, [menuOpen]);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${hasWorkspace ? " app-shell--workspace" : ""}`}>
       <header className="site-header">
         <Link className="brand" to={user ? "/" : "/catalogue"}>
           <img className="brand-logo" src="/camshop-logo.svg" alt="CamShop" />
@@ -75,22 +83,23 @@ export default function AppShell({ children }) {
           className={`main-nav${menuOpen ? " main-nav--open" : ""}`}
           id="primary-navigation"
           aria-label="Navigation principale"
+          inert={hasWorkspace && !menuOpen ? "" : undefined}
         >
           {!user && (
             <>
-              <Link to="/catalogue" onClick={() => setMenuOpen(false)}>
+              <NavLink to="/catalogue" onClick={() => setMenuOpen(false)}>
                 Catalogue
-              </Link>
-              <Link to="/panier" onClick={() => setMenuOpen(false)}>
+              </NavLink>
+              <NavLink to="/panier" onClick={() => setMenuOpen(false)}>
                 Panier{itemCount > 0 ? ` (${itemCount})` : ""}
-              </Link>
-              <Link to="/vendeur/devenir" onClick={() => setMenuOpen(false)}>
+              </NavLink>
+              <NavLink to="/vendeur/devenir" onClick={() => setMenuOpen(false)}>
                 Devenir vendeur
-              </Link>
+              </NavLink>
             </>
           )}
           {links.map((link) => (
-            <Link
+            <NavLink
               key={link.to}
               to={link.to}
               onClick={() => setMenuOpen(false)}
@@ -99,20 +108,20 @@ export default function AppShell({ children }) {
               {link.to === "/panier" && itemCount > 0
                 ? ` (${itemCount})`
                 : ""}
-            </Link>
+            </NavLink>
           ))}
           {!user && (
             <>
-              <Link to="/connexion" onClick={() => setMenuOpen(false)}>
+              <NavLink to="/connexion" onClick={() => setMenuOpen(false)}>
                 Connexion
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 className="nav-cta"
                 to="/inscription"
                 onClick={() => setMenuOpen(false)}
               >
                 Créer un compte
-              </Link>
+              </NavLink>
             </>
           )}
           {user && (
@@ -139,7 +148,38 @@ export default function AppShell({ children }) {
           onClick={() => setMenuOpen(false)}
         />
       )}
-      <main className="site-main">{children}</main>
+      <div className="app-workspace">
+        {hasWorkspace && (
+          <aside className="workspace-sidebar" aria-label={roleLabels[user.role]}>
+            <div className="workspace-identity">
+              <span className="workspace-role">{roleLabels[user.role]}</span>
+              <strong>{user.nom || user.email}</strong>
+              {user.nom && <span>{user.email}</span>}
+            </div>
+            <nav className="workspace-nav" aria-label={`Navigation ${roleLabels[user.role]}`}>
+              {links.map((link) => (
+                <NavLink
+                  className={({ isActive }) =>
+                    `workspace-link${isActive ? " workspace-link--active" : ""}`
+                  }
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === "/moderateur/demandes-vendeurs"}
+                >
+                  {link.label}
+                  {link.to === "/panier" && itemCount > 0 && (
+                    <span className="workspace-count">{itemCount}</span>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+            <button className="workspace-signout" type="button" onClick={signOut}>
+              Déconnexion
+            </button>
+          </aside>
+        )}
+        <main className="site-main">{children}</main>
+      </div>
       <footer className="site-footer">
         <span>CamShop · La marketplace camerounaise</span>
       </footer>
