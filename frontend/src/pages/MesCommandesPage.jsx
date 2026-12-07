@@ -16,6 +16,8 @@ export default function MesCommandesPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [statusFilter, setStatusFilter] = useState("TOUS");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -37,6 +39,11 @@ export default function MesCommandesPage() {
     };
   }, []);
 
+  const visibleOrders = orders.filter((order) =>
+    (statusFilter === "TOUS" || order.statut === statusFilter) &&
+    (!query || String(order.id).includes(query.trim().replace(/^#/, ""))),
+  );
+
   return (
     <AppShell>
       <section className="content-page">
@@ -56,6 +63,14 @@ export default function MesCommandesPage() {
         )}
         {!loading && !error && orders.length > 0 && (
           <div className="panel-section table-scroll">
+            <div className="list-filters">
+              <label className="form-field"><span>Rechercher par numéro</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex. 42" /></label>
+              <label className="form-field"><span>Statut</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option value="TOUS">Tous les statuts</option>
+                <option value="EN_ATTENTE">En attente</option><option value="ACCEPTEE">Acceptée</option><option value="REFUSEE">Refusée</option><option value="EN_LIVRAISON">En livraison</option><option value="LIVREE">Livrée</option><option value="REMBOURSEE">Remboursée</option>
+              </select></label>
+              <span className="data-note">{visibleOrders.length} commande{visibleOrders.length === 1 ? "" : "s"}</span>
+            </div>
             <table className="data-table">
               <thead>
                 <tr>
@@ -68,7 +83,7 @@ export default function MesCommandesPage() {
                 </tr>
               </thead>
               <tbody>
-                {orders.map((order) => (
+                {visibleOrders.map((order) => (
                   <tr key={order.id}>
                     <td>#{order.id}</td>
                     <td>{formatDate(order.date_creation)}</td>
@@ -80,6 +95,7 @@ export default function MesCommandesPage() {
                 ))}
               </tbody>
             </table>
+            {visibleOrders.length === 0 && <p className="filter-empty">Aucune commande ne correspond à ces critères.</p>}
           </div>
         )}
       </section>

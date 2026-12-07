@@ -127,6 +127,10 @@ Le schéma exact et à jour est dans `docs/conception/`. **En cas de différence
 
 ---
 
+Les tris et filtres du catalogue, des commandes et des listes d'administration
+sont appliqués côté frontend aux données déjà chargées ; ils ne changent pas
+le contrat d'API.
+
 ## 8. Méthode de travail avec l'IA
 
 1. **Une tâche du planning à la fois**, recopiée mot pour mot avec son critère « Terminé quand ».

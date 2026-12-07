@@ -63,6 +63,8 @@ export default function AdminCommandesPage() {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("TOUS");
 
   useEffect(() => {
     let active = true;
@@ -96,6 +98,10 @@ export default function AdminCommandesPage() {
   const paymentsByOrder = new Map(
     payments.map((payment) => [payment.commande_id, payment]),
   );
+  const visibleOrders = orders.filter((order) =>
+    (statusFilter === "TOUS" || order.statut === statusFilter) &&
+    (!query || `${order.id} ${order.client_nom} ${order.vendeur_nom_boutique}`.toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr"))),
+  );
 
   return (
     <AppShell>
@@ -118,6 +124,11 @@ export default function AdminCommandesPage() {
         )}
         {!loading && !error && orders.length > 0 && (
           <section className="panel-section">
+            <div className="list-filters">
+              <label className="form-field"><span>Rechercher une commande</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Référence, client ou boutique" /></label>
+              <label className="form-field"><span>Statut</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="TOUS">Tous les statuts</option><option value="EN_ATTENTE">En attente</option><option value="ACCEPTEE">Acceptée</option><option value="REFUSEE">Refusée</option><option value="EN_LIVRAISON">En livraison</option><option value="LIVREE">Livrée</option><option value="REMBOURSEE">Remboursée</option></select></label>
+              <span className="data-note">{visibleOrders.length} commande{visibleOrders.length === 1 ? "" : "s"}</span>
+            </div>
             <div className="table-scroll">
               <table className="data-table">
                 <thead>
@@ -134,7 +145,7 @@ export default function AdminCommandesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((order) => {
+                  {visibleOrders.map((order) => {
                     const payment = paymentsByOrder.get(order.id);
                     return (
                       <tr key={order.id}>
@@ -174,6 +185,7 @@ export default function AdminCommandesPage() {
                   })}
                 </tbody>
               </table>
+            {visibleOrders.length === 0 && <p className="filter-empty">Aucune commande ne correspond à ces critères.</p>}
             </div>
           </section>
         )}

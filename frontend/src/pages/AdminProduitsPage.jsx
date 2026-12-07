@@ -31,6 +31,8 @@ export default function AdminProduitsPage() {
   const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("TOUS");
 
   useEffect(() => {
     let active = true;
@@ -57,6 +59,11 @@ export default function AdminProduitsPage() {
       active = false;
     };
   }, []);
+
+  const visibleProducts = products.filter((product) =>
+    (statusFilter === "TOUS" || product.actif === (statusFilter === "ACTIF")) &&
+    (!query || `${product.nom} ${product.vendeur_nom_boutique} ${product.categorie_nom} ${product.id}`.toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr"))),
+  );
 
   async function confirmRetire(product) {
     setError("");
@@ -107,6 +114,11 @@ export default function AdminProduitsPage() {
         )}
         {!loading && products.length > 0 && (
           <section className="panel-section">
+            <div className="list-filters">
+              <label className="form-field"><span>Rechercher produit ou boutique</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nom, boutique, catégorie ou référence" /></label>
+              <label className="form-field"><span>Visibilité</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="TOUS">Tous les produits</option><option value="ACTIF">Visibles</option><option value="RETIRE">Retirés</option></select></label>
+              <span className="data-note">{visibleProducts.length} produit{visibleProducts.length === 1 ? "" : "s"}</span>
+            </div>
             <div className="table-scroll">
               <table className="data-table">
                 <thead>
@@ -121,7 +133,7 @@ export default function AdminProduitsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => (
+                  {visibleProducts.map((product) => (
                     <tr key={product.id}>
                       <td>
                         {product.nom}
@@ -173,6 +185,7 @@ export default function AdminProduitsPage() {
                   ))}
                 </tbody>
               </table>
+            {visibleProducts.length === 0 && <p className="filter-empty">Aucun produit ne correspond à ces critères.</p>}
             </div>
           </section>
         )}

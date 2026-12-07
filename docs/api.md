@@ -599,6 +599,10 @@ lieu à `REMBOURSE` et, pour l'échéance, à la commande `REMBOURSEE`.
 
 ## 8. Règles d'implémentation et limites
 
+Les tris et filtres de présentation des listes (catalogue, commandes et vues
+d'administration) sont calculés dans le frontend à partir des réponses actuelles.
+Ils n'ajoutent ni paramètre de requête ni nouvelle route à ce contrat.
+
 1. L'API accepte et renvoie les opérateurs `MTN_MOMO` et `ORANGE_MONEY` attendus
    par le frontend et le DBML. Le backend les convertit aux valeurs historiques
    `MOMO` et `OM` du modèle Django; aucun changement de modèle ni migration n'est

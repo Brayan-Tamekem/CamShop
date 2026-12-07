@@ -839,6 +839,47 @@ textarea:focus-visible {
   min-width: 0;
 }
 
+.filter-checkbox {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.6rem;
+  color: #334866;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.filter-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+
+.list-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.list-filters .form-field {
+  margin: 0;
+}
+
+.list-filters .data-note {
+  padding-bottom: 0.55rem;
+}
+
+.filter-empty {
+  margin: 0.8rem 0 0;
+  padding: 1rem;
+  border-radius: 0.55rem;
+  background: var(--surface-muted);
+  color: var(--muted);
+  text-align: center;
+}
+
 .catalogue-results {
   min-width: 0;
 }
@@ -1756,6 +1797,10 @@ textarea:focus-visible {
     grid-column: 1 / -1;
   }
 
+  .list-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .catalogue-banner {
     flex-direction: row;
     align-items: center;
@@ -2050,6 +2095,10 @@ textarea:focus-visible {
   .catalogue-layout {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: 1.25rem;
+  }
+
+  .list-filters {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   }
 
   .filter-panel {

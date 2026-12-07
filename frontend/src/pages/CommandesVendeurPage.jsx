@@ -70,6 +70,8 @@ export default function CommandesVendeurPage() {
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [pendingAction, setPendingAction] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("TOUS");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -117,7 +119,10 @@ export default function CommandesVendeurPage() {
     }
   }
 
-  const sortedOrders = [...orders].sort(
+  const sortedOrders = [...orders].filter((order) =>
+    (statusFilter === "TOUS" || order.statut === statusFilter) &&
+    (!query || `${order.id} ${order.client_nom}`.toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr"))),
+  ).sort(
     (left, right) =>
       new Date(right.date_creation).getTime() -
       new Date(left.date_creation).getTime(),
@@ -146,6 +151,11 @@ export default function CommandesVendeurPage() {
         )}
         {!loading && orders.length > 0 && (
           <section className="panel-section">
+            <div className="list-filters">
+              <label className="form-field"><span>Rechercher commande ou client</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Numéro ou nom du client" /></label>
+              <label className="form-field"><span>Statut</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="TOUS">Tous les statuts</option><option value="EN_ATTENTE">À traiter</option><option value="ACCEPTEE">Acceptée</option><option value="REFUSEE">Refusée</option><option value="EN_LIVRAISON">En livraison</option><option value="LIVREE">Livrée</option><option value="REMBOURSEE">Remboursée</option></select></label>
+              <span className="data-note">{sortedOrders.length} commande{sortedOrders.length === 1 ? "" : "s"}</span>
+            </div>
             <div className="table-scroll">
               <table className="data-table">
                 <thead>
@@ -217,6 +227,7 @@ export default function CommandesVendeurPage() {
                   ))}
                 </tbody>
               </table>
+            {sortedOrders.length === 0 && <p className="filter-empty">Aucune commande ne correspond à ces critères.</p>}
             </div>
           </section>
         )}

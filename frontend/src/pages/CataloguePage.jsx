@@ -34,6 +34,8 @@ export default function CataloguePage() {
   const [category, setCategory] = useState("");
   const [minimumPrice, setMinimumPrice] = useState("");
   const [maximumPrice, setMaximumPrice] = useState("");
+  const [sortOrder, setSortOrder] = useState("default");
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [confirmation, setConfirmation] = useState("");
   const [loading, setLoading] = useState(true);
@@ -79,7 +81,7 @@ export default function CataloguePage() {
     const max =
       maximumPrice === "" ? Number.POSITIVE_INFINITY : Number(maximumPrice);
 
-    return products.filter((product) => {
+    const filtered = products.filter((product) => {
       const matchesQuery =
         !normalizedQuery ||
         `${product.nom} ${product.description} ${product.vendeur_nom_boutique}`
@@ -90,10 +92,17 @@ export default function CataloguePage() {
         matchesQuery &&
         (!category || product.categorie_id === Number(category)) &&
         product.prix >= min &&
-        product.prix <= max
+        product.prix <= max &&
+        (!inStockOnly || product.stock > 0)
       );
     });
-  }, [category, maximumPrice, minimumPrice, products, query]);
+    return filtered.sort((left, right) => {
+      if (sortOrder === "price-asc") return left.prix - right.prix;
+      if (sortOrder === "price-desc") return right.prix - left.prix;
+      if (sortOrder === "name") return left.nom.localeCompare(right.nom, "fr");
+      return 0;
+    });
+  }, [category, inStockOnly, maximumPrice, minimumPrice, products, query, sortOrder]);
 
   const pageCount = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
   const visibleProducts = filteredProducts
@@ -117,6 +126,8 @@ export default function CataloguePage() {
     setCategory("");
     setMinimumPrice("");
     setMaximumPrice("");
+    setSortOrder("default");
+    setInStockOnly(false);
     setPage(1);
     setConfirmation("");
   }
@@ -173,6 +184,19 @@ export default function CataloguePage() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="form-field">
+              <span>Trier par</span>
+              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                <option value="default">Ordre par défaut</option>
+                <option value="price-asc">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+                <option value="name">Nom du produit</option>
+              </select>
+            </label>
+            <label className="filter-checkbox">
+              <input type="checkbox" checked={inStockOnly} onChange={(event) => { setInStockOnly(event.target.checked); setPage(1); }} />
+              <span>Disponibles uniquement</span>
             </label>
             <div className="filter-price">
               <span>Prix (FCFA)</span>

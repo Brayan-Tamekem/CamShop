@@ -26,6 +26,9 @@ export default function AdminUtilisateursPage() {
   const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [query, setQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState("TOUS");
+  const [accountFilter, setAccountFilter] = useState("TOUS");
 
   useEffect(() => {
     let active = true;
@@ -47,6 +50,12 @@ export default function AdminUtilisateursPage() {
       active = false;
     };
   }, []);
+
+  const visibleUsers = users.filter((user) =>
+    (roleFilter === "TOUS" || user.role === roleFilter) &&
+    (accountFilter === "TOUS" || user.actif === (accountFilter === "ACTIF")) &&
+    (!query || `${user.nom} ${user.email} ${user.telephone}`.toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr"))),
+  );
 
   async function toggleActive(user) {
     setError("");
@@ -95,6 +104,12 @@ export default function AdminUtilisateursPage() {
         )}
         {!loading && users.length > 0 && (
           <section className="panel-section">
+            <div className="list-filters">
+              <label className="form-field"><span>Rechercher un utilisateur</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nom, e-mail ou téléphone" /></label>
+              <label className="form-field"><span>Rôle</span><select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}><option value="TOUS">Tous les rôles</option>{["CLIENT", "VENDEUR", "MODERATEUR", "ADMIN"].map((role) => <option key={role} value={role}>{role}</option>)}</select></label>
+              <label className="form-field"><span>Compte</span><select value={accountFilter} onChange={(event) => setAccountFilter(event.target.value)}><option value="TOUS">Tous</option><option value="ACTIF">Actifs</option><option value="SUSPENDU">Suspendus</option></select></label>
+              <span className="data-note">{visibleUsers.length} utilisateur{visibleUsers.length === 1 ? "" : "s"}</span>
+            </div>
             <div className="table-scroll">
               <table className="data-table">
                 <thead>
@@ -109,7 +124,7 @@ export default function AdminUtilisateursPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((user) => (
+                  {visibleUsers.map((user) => (
                     <tr key={user.id}>
                       <td>{user.nom}</td>
                       <td>{user.email}</td>
@@ -136,6 +151,7 @@ export default function AdminUtilisateursPage() {
                   ))}
                 </tbody>
               </table>
+            {visibleUsers.length === 0 && <p className="filter-empty">Aucun utilisateur ne correspond à ces critères.</p>}
             </div>
           </section>
         )}
