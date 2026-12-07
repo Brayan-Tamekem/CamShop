@@ -64,6 +64,26 @@ class CompteEtModerationTests(TestCase):
         self.client_user.refresh_from_db()
         self.assertEqual(self.client_user.role, Utilisateur.Role.VENDEUR)
 
+    def test_refresh_retourne_le_role_vendeur_apres_validation(self):
+        login = APIClient()
+        login_response = login.post(
+            "/api/auth/connexion/",
+            {"email": "client@example.com", "password": "password-123"},
+            format="json",
+        )
+        self.assertEqual(login_response.status_code, 200)
+
+        self.client_user.role = Utilisateur.Role.VENDEUR
+        self.client_user.save(update_fields=("role",))
+
+        refresh_response = login.post(
+            "/api/auth/refresh/",
+            {"refresh": login_response.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(refresh_response.status_code, 200)
+        self.assertEqual(refresh_response.data["role"], Utilisateur.Role.VENDEUR)
+
     def test_patch_admin_ne_modifie_que_le_champ_actif(self):
         api = APIClient()
         api.force_authenticate(user=self.admin)

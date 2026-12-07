@@ -5,6 +5,7 @@ import {
   login as loginRequest,
 } from "../services/auth.js";
 import { setAuthTokens } from "../services/api.js";
+import { getMyProfile } from "../services/client.js";
 
 const AuthContext = createContext(null);
 const sessionStorageKey = "camshop.auth";
@@ -64,10 +65,16 @@ export function AuthProvider({ children }) {
     }
 
     function handleRefreshedTokens(event) {
-      const { access, refresh } = event.detail;
+      const { access, refresh, role, nom } = event.detail;
       setUser((current) => {
         if (!current) return current;
-        const updated = { ...current, access, refresh };
+        const updated = {
+          ...current,
+          access,
+          refresh,
+          role: allowedRoles.has(role) ? role : current.role,
+          nom: typeof nom === "string" ? nom : current.nom,
+        };
         sessionStorage.setItem(sessionStorageKey, JSON.stringify(updated));
         return updated;
       });
@@ -104,6 +111,16 @@ export function AuthProvider({ children }) {
     return session;
   }
 
+  async function refreshSession() {
+    if (!user) return null;
+    const profile = await getMyProfile();
+    if (!allowedRoles.has(profile.role)) return null;
+    const updated = { ...user, role: profile.role, nom: profile.nom };
+    sessionStorage.setItem(sessionStorageKey, JSON.stringify(updated));
+    setUser(updated);
+    return profile;
+  }
+
   function signOut() {
     sessionStorage.removeItem(sessionStorageKey);
     setAuthTokens(null, null);
@@ -117,6 +134,7 @@ export function AuthProvider({ children }) {
         user,
         isAuthenticated: Boolean(user),
         signIn,
+        refreshSession,
         signOut,
         getHomePath,
         getErrorMessage: getApiErrorMessage,

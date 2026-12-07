@@ -2,7 +2,10 @@ from django.core.validators import EmailValidator
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.serializers import (
+    TokenObtainPairSerializer,
+    TokenRefreshSerializer,
+)
 from .models import ProfilVendeur, Utilisateur
 
 
@@ -186,4 +189,15 @@ class ConnexionSerializer(TokenObtainPairSerializer):
             ) from exc
         data["role"] = self.user.role
         data["nom"] = self.user.first_name
+        return data
+
+
+class RefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        refresh = self.token_class(attrs["refresh"])
+        user = Utilisateur.objects.filter(pk=refresh["user_id"]).first()
+        if user:
+            data["role"] = user.role
+            data["nom"] = user.first_name
         return data

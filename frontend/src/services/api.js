@@ -78,7 +78,12 @@ api.interceptors.response.use(
               refreshToken = response.data.refresh ?? refreshToken;
               window.dispatchEvent(
                 new CustomEvent("camshop:tokens-refreshed", {
-                  detail: { access: accessToken, refresh: refreshToken },
+                  detail: {
+                    access: accessToken,
+                    refresh: refreshToken,
+                    role: typeof response.data.role === "string" ? response.data.role : null,
+                    nom: typeof response.data.nom === "string" ? response.data.nom : null,
+                  },
                 }),
               );
             }),

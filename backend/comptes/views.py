@@ -8,7 +8,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from catalogue.models import Categorie, Produit
 from commandes.models import Commande
 from .serializers import (
@@ -19,6 +19,7 @@ from .serializers import (
     ModerateurSerializer,
     ProfilVendeurRefusSerializer,
     ProfilVendeurSerializer,
+    RefreshSerializer,
     UtilisateurSerializer,
 )
 from .models import ProfilVendeur, Utilisateur
@@ -32,6 +33,10 @@ class InscriptionView(generics.CreateAPIView):
 
 class ConnexionView(TokenObtainPairView):
     serializer_class = ConnexionSerializer
+
+
+class RefreshView(TokenRefreshView):
+    serializer_class = RefreshSerializer
 
 
 class MonCompteView(generics.RetrieveUpdateAPIView):

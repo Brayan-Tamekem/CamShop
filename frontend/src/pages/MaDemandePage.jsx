@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell.jsx";
 import Message from "../components/Message.jsx";
 import PageIntro from "../components/PageIntro.jsx";
@@ -24,7 +24,8 @@ function isSellerRequest(data) {
 
 export default function MaDemandePage() {
   const location = useLocation();
-  const { user, getErrorMessage } = useAuth();
+  const navigate = useNavigate();
+  const { user, refreshSession, getErrorMessage } = useAuth();
   const [request, setRequest] = useState(location.state?.request ?? null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -49,15 +50,37 @@ export default function MaDemandePage() {
     };
   }, [getErrorMessage]);
 
+  useEffect(() => {
+    if (!request || request.statut !== "VALIDE" || user?.role === "VENDEUR") return;
+
+    let active = true;
+    async function synchronizeRole() {
+      try {
+        const profile = await refreshSession();
+        if (active && profile?.role === "VENDEUR") {
+          navigate("/vendeur/tableau-de-bord", { replace: true });
+        }
+      } catch {
+        // Keep the user connected and retry at the next poll.
+      }
+    }
+
+    synchronizeRole();
+    const interval = window.setInterval(synchronizeRole, 10000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [navigate, refreshSession, request, user?.role]);
+
   return (
     <AppShell>
       <section className="content-page narrow-page">
         <PageIntro eyebrow="Espace marchand" title="Ma demande" description="Suivez l'état de validation de votre boutique." />
         <Message type="success">{location.state?.message}</Message>
         {request?.statut === "VALIDE" && user?.role !== "VENDEUR" && (
-          <Message type="info">
-            Votre demande est validée. Déconnectez-vous puis reconnectez-vous
-            pour accéder à votre espace vendeur.
+          <Message type="success">
+            Votre demande est validée. Votre espace vendeur est en cours d’activation.
           </Message>
         )}
         {loading && <div className="loading-panel" role="status">Chargement de votre demande…</div>}

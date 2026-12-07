@@ -68,7 +68,7 @@ export default function DetailDemandeModerationPage() {
       setRequest((current) => ({ ...current, ...result }));
       setConfirmApproval(false);
       setConfirmation(
-        "La demande est validée. Le demandeur devra se reconnecter pour accéder à son espace vendeur.",
+        "La demande est validée. L’espace vendeur du demandeur sera activé automatiquement.",
       );
     } catch (requestError) {
       setError(getErrorMessage(requestError));
