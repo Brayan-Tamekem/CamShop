@@ -56,7 +56,7 @@ class ExpirerPaiementsCronView(APIView):
     authentication_classes = []
 
     def get(self, request):
-        secret = os.getenv("VERCEL_CRON_SECRET")
+        secret = os.getenv("CRON_SECRET")
         if not secret:
             return Response(
                 {"detail": "Le traitement automatique des paiements n'est pas configuré."},

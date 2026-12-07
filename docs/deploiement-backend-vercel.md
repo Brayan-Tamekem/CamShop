@@ -35,8 +35,7 @@ directement dans les paramètres Vercel.
 | `R2_BUCKET` | Nom du bucket R2 |
 | `R2_REGION` | `auto` |
 | `R2_PUBLIC_BASE_URL` | Origine HTTPS publique configurée pour le bucket, sans chemin |
-| `VERCEL_CRON_SECRET` | Secret aléatoire utilisé pour protéger la tâche périodique |
-| `CRON_SECRET` | La même valeur que `VERCEL_CRON_SECRET`, pour l'en-tête Cron Vercel |
+| `CRON_SECRET` | Secret aléatoire du Cron Vercel; ne le communiquez pas |
 | `DELAI_CONFIRMATION_MINUTES` | Facultatif; `10080` par défaut |
 
 Configurer un domaine public Cloudflare pour le bucket R2 avant d'utiliser
@@ -62,8 +61,8 @@ doit être approuvée puis exécutée par les responsables autorisés; ne pas la
 
 ## 5. Tâche périodique des échéances
 
-Vercel appelle `/api/cron/expire-paiements/` toutes les 15 minutes. Le endpoint
-vérifie l'en-tête `Authorization: Bearer ...`, rembourse les paiements mobiles
+Sur le plan Hobby, Vercel appelle `/api/cron/expire-paiements/` une fois par jour à minuit UTC. Le endpoint
+vérifie `CRON_SECRET` via l'en-tête `Authorization: Bearer ...`, rembourse les paiements mobiles
 échus, met à jour les commandes concernées et restitue le stock réservé.
 Confirmer que le plan Vercel utilisé autorise cette fréquence de Cron.
 

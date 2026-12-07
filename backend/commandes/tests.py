@@ -371,7 +371,7 @@ class CommandeWorkflowTests(TestCase):
         response = admin_api.delete(f"/api/categories/{self.categorie.pk}/")
         self.assertEqual(response.status_code, 409)
 
-    @patch.dict("os.environ", {"VERCEL_CRON_SECRET": "cron-test-secret"})
+    @patch.dict("os.environ", {"CRON_SECRET": "cron-test-secret"})
     def test_cron_exige_le_secret(self):
         public_api = APIClient()
         unauthorized = public_api.get("/api/cron/expire-paiements/")
