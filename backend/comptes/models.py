@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
+from .storage import IdentityDocumentStorage
 
 class Utilisateur(AbstractUser):
     class Role(models.TextChoices):
@@ -46,6 +47,13 @@ class ProfilVendeur(models.Model):
         validators=[RegexValidator(r"^237\d{9}$", "Format attendu : 237XXXXXXXXX (12 chiffres).")],
     )
     description = models.TextField(blank=True)
+    numero_cni = models.CharField(max_length=30, blank=True)
+    cni_image = models.ImageField(
+        storage=IdentityDocumentStorage(), upload_to="cni/", blank=True
+    )
+    selfie_image = models.ImageField(
+        storage=IdentityDocumentStorage(), upload_to="selfies/", blank=True
+    )
     statut = models.CharField(max_length=12, choices=Statut.choices, default=Statut.EN_ATTENTE)
     motif_refus = models.TextField(blank=True)
 

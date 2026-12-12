@@ -33,6 +33,7 @@ directement dans les paramètres Vercel.
 | `R2_ACCESS_KEY` | Access Key du jeton R2 |
 | `R2_SECRET_KEY` | Secret associé au jeton R2 |
 | `R2_BUCKET` | Nom du bucket R2 |
+| `R2_PRIVATE_BUCKET` | Nom du bucket privé réservé aux pièces d'identité; aucun domaine public |
 | `R2_REGION` | `auto` |
 | `R2_PUBLIC_BASE_URL` | Origine HTTPS publique configurée pour le bucket, sans chemin |
 | `CRON_SECRET` | Secret aléatoire du Cron Vercel; ne le communiquez pas |
@@ -42,6 +43,9 @@ Configurer un domaine public Cloudflare pour le bucket R2 avant d'utiliser
 `R2_PUBLIC_BASE_URL`. Les images du catalogue sont publiques; ne pas mettre
 l'URL de l'API S3 privée dans cette variable. Les téléchargements utilisent un
 préfixe `media/`.
+Les documents de vérification utilisent le bucket `R2_PRIVATE_BUCKET`. Ne lui
+associez aucun domaine public; le jeton R2 doit pouvoir lire et écrire dans les
+deux buckets.
 
 ## 3. Relier le frontend
 

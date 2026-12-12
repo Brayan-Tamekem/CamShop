@@ -8,6 +8,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
   approveSellerRequest,
+  getSellerIdentityDocument,
   getSellerRequest,
   rejectSellerRequest,
 } from "../services/moderation.js";
@@ -24,6 +25,7 @@ export default function DetailDemandeModerationPage() {
   const [confirmApproval, setConfirmApproval] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [identityImages, setIdentityImages] = useState({ cni: "", selfie: "" });
 
   useEffect(() => {
     let active = true;
@@ -54,6 +56,22 @@ export default function DetailDemandeModerationPage() {
       active = false;
     };
   }, [getErrorMessage, id]);
+
+  useEffect(() => {
+    let active = true;
+    let urls = [];
+    Promise.all(["cni", "selfie"].map((type) => getSellerIdentityDocument(id, type)))
+      .then((result) => {
+        urls = result;
+        if (active) setIdentityImages({ cni: result[0], selfie: result[1] });
+        else result.forEach((url) => URL.revokeObjectURL(url));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [id]);
 
   async function handleApprove() {
     if (busy || request?.statut !== "EN_ATTENTE") return;
@@ -139,6 +157,7 @@ export default function DetailDemandeModerationPage() {
                 <StatusBadge status={request.statut} />
               </div>
               <dl className="detail-list">
+                <div><dt>Numéro de CNI</dt><dd>{request.numero_cni}</dd></div>
                 <div>
                   <dt>Utilisateur</dt>
                   <dd>#{request.utilisateur_id}</dd>
@@ -158,6 +177,10 @@ export default function DetailDemandeModerationPage() {
                   </div>
                 )}
               </dl>
+              <div className="moderation-identity-images">
+                <figure><figcaption>Document CNI</figcaption>{identityImages.cni && <img src={identityImages.cni} alt="Document CNI du demandeur" />}</figure>
+                <figure><figcaption>Selfie de vérification</figcaption>{identityImages.selfie && <img src={identityImages.selfie} alt="Selfie du demandeur" />}</figure>
+              </div>
             </article>
             {request.statut === "EN_ATTENTE" ? (
               <section className="moderation-decision-panel">

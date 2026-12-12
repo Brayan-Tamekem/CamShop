@@ -64,6 +64,11 @@ class UtilisateurSerializer(serializers.ModelSerializer):
 
 class ProfilVendeurSerializer(serializers.ModelSerializer):
     utilisateur_id = serializers.IntegerField(read_only=True)
+    numero_cni = serializers.CharField(required=True, allow_blank=False)
+    cni_image = serializers.ImageField(required=True, write_only=True)
+    selfie_image = serializers.ImageField(required=True, write_only=True)
+    cni_url = serializers.SerializerMethodField()
+    selfie_url = serializers.SerializerMethodField()
 
     class Meta:
         model = ProfilVendeur
@@ -73,10 +78,41 @@ class ProfilVendeurSerializer(serializers.ModelSerializer):
             "nom_boutique",
             "numero_whatsapp",
             "description",
+            "numero_cni",
+            "cni_image",
+            "selfie_image",
+            "cni_url",
+            "selfie_url",
             "statut",
             "motif_refus",
         )
         read_only_fields = ("id", "utilisateur_id", "statut", "motif_refus")
+
+    def validate_numero_cni(self, value):
+        value = value.strip().upper()
+        if not 5 <= len(value) <= 30:
+            raise serializers.ValidationError("Saisissez un numéro de CNI valide.")
+        return value
+
+    def validate_cni_image(self, value):
+        return self._validate_image(value)
+
+    def validate_selfie_image(self, value):
+        return self._validate_image(value)
+
+    @staticmethod
+    def _validate_image(value):
+        if value.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("L'image ne doit pas dépasser 5 Mo.")
+        if getattr(getattr(value, "image", None), "format", None) not in ("JPEG", "PNG", "WEBP"):
+            raise serializers.ValidationError("Utilisez une image JPEG, PNG ou WebP.")
+        return value
+
+    def get_cni_url(self, obj):
+        return f"/api/moderation/demandes-vendeurs/{obj.pk}/documents/cni/"
+
+    def get_selfie_url(self, obj):
+        return f"/api/moderation/demandes-vendeurs/{obj.pk}/documents/selfie/"
 
     def validate(self, attrs):
         request = self.context.get("request")

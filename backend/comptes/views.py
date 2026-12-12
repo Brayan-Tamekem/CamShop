@@ -1,4 +1,6 @@
 from datetime import timedelta
+import mimetypes
+from django.http import FileResponse
 
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -97,6 +99,26 @@ class DetailDemandeVendeurModerationView(generics.RetrieveAPIView):
     serializer_class = ProfilVendeurSerializer
     permission_classes = [permissions.IsAuthenticated, EstModerateur]
     queryset = ProfilVendeur.objects.select_related("utilisateur").all()
+
+
+class DocumentIdentiteVendeurView(APIView):
+    permission_classes = [permissions.IsAuthenticated, EstModerateur]
+
+    def get(self, request, pk, document):
+        if document not in ("cni", "selfie"):
+            return Response({"detail": "Document absent."}, status=status.HTTP_404_NOT_FOUND)
+        profil = get_object_or_404(ProfilVendeur, pk=pk)
+        field = profil.cni_image if document == "cni" else profil.selfie_image
+        if not field:
+            return Response({"detail": "Document absent."}, status=status.HTTP_404_NOT_FOUND)
+        response = FileResponse(
+            field.open("rb"),
+            content_type=mimetypes.guess_type(field.name)[0] or "application/octet-stream",
+        )
+        response["Content-Disposition"] = "inline"
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
 
 class DecisionDemandeVendeurView(APIView):

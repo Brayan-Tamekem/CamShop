@@ -21,6 +21,9 @@ export default function InscriptionVendeurPage() {
     nom_boutique: "",
     numero_whatsapp: "",
     description: "",
+    numero_cni: "",
+    cni_image: null,
+    selfie_image: null,
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -68,6 +71,9 @@ export default function InscriptionVendeurPage() {
         nom_boutique: form.nom_boutique,
         numero_whatsapp: form.numero_whatsapp,
         description: form.description,
+        numero_cni: form.numero_cni,
+        cni_image: form.cni_image,
+        selfie_image: form.selfie_image,
       });
       navigate("/vendeur/ma-demande", {
         replace: true,
@@ -135,6 +141,18 @@ export default function InscriptionVendeurPage() {
             }}
           />
           <p className="field-hint">12 chiffres, préfixe 237 inclus.</p>
+          <div className="form-section-title">Vérification d’identité</div>
+          <FormField id="numero_cni" label="Numéro de CNI" value={form.numero_cni} onChange={updateField} required minLength={5} maxLength={30} autoComplete="off" />
+          <label className="form-field" htmlFor="cni_image">
+            <span>Photo ou scan de votre CNI <strong aria-hidden="true">*</strong></span>
+            <input id="cni_image" name="cni_image" type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setForm((current) => ({ ...current, cni_image: event.target.files?.[0] ?? null }))} />
+          </label>
+          <p className="field-hint">Image nette, recto visible, 5 Mo maximum.</p>
+          <label className="form-field" htmlFor="selfie_image">
+            <span>Selfie de vérification <strong aria-hidden="true">*</strong></span>
+            <input id="selfie_image" name="selfie_image" type="file" accept="image/jpeg,image/png,image/webp" capture="user" required onChange={(event) => setForm((current) => ({ ...current, selfie_image: event.target.files?.[0] ?? null }))} />
+          </label>
+          <p className="field-hint">Visage bien visible, 5 Mo maximum. Ces documents sont consultables par la modération.</p>
           <label className="form-field" htmlFor="description">
             <span>Description de la boutique</span>
             <textarea

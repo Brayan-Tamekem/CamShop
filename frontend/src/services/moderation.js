@@ -14,6 +14,14 @@ export async function getSellerRequest(id) {
   return response.data;
 }
 
+export async function getSellerIdentityDocument(id, type) {
+  const response = await api.get(
+    `${moderationRequestsUrl}${encodeURIComponent(id)}/documents/${type}/`,
+    { responseType: "blob" },
+  );
+  return URL.createObjectURL(response.data);
+}
+
 export async function approveSellerRequest(id) {
   const response = await api.post(
     `${moderationRequestsUrl}${encodeURIComponent(id)}/valider/`,

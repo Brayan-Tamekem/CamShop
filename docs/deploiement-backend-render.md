@@ -46,13 +46,16 @@ R2. Les autres paramètres sont saisis dans Render :
 | `R2_ACCESS_KEY` | Access Key du jeton R2 restreint au bucket |
 | `R2_SECRET_KEY` | Secret associé au jeton R2 |
 | `R2_BUCKET` | Nom du bucket d'images |
+| `R2_PRIVATE_BUCKET` | Nom du bucket privé réservé aux pièces d'identité; aucun domaine public |
 | `R2_REGION` | `auto` |
 | `R2_PUBLIC_BASE_URL` | Origine HTTPS du domaine public R2, sans chemin ni slash final |
 | `DELAI_CONFIRMATION_MINUTES` | Facultatif; `10080` par défaut |
 
 Les paramètres R2 doivent correspondre à un bucket dont le domaine public est
 déjà activé. Voir la procédure R2 dans la [documentation Cloudflare](https://developers.cloudflare.com/r2/buckets/public-buckets/).
-Le backend n'expose pas les secrets R2 au frontend.
+Le jeton R2 doit pouvoir lire et écrire dans les deux buckets. Le bucket
+`R2_PRIVATE_BUCKET` ne doit jamais être rendu public. Le backend n'expose pas
+les secrets R2 au frontend.
 
 Le domaine Render est ajouté automatiquement à `ALLOWED_HOSTS` depuis
 `RENDER_EXTERNAL_HOSTNAME`. Si un domaine API personnalisé est ajouté, ajoute

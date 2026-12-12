@@ -53,3 +53,4 @@ Thumbs.db
 venv/
 __pycache__/
 media/
+backend/private_identity/

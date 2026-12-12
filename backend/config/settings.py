@@ -138,6 +138,7 @@ AUTH_USER_MODEL = "comptes.Utilisateur"   # AVANT la première migration
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 11 * 1024 * 1024
 
 MEDIA_STORAGE = os.getenv("MEDIA_STORAGE", "local").strip().lower()
 if VERCEL and MEDIA_STORAGE != "r2":
@@ -152,6 +153,10 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
+    "identity_documents": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": BASE_DIR / "private_identity"},
+    },
 }
 if MEDIA_STORAGE == "r2":
     required_r2_settings = (
@@ -160,6 +165,7 @@ if MEDIA_STORAGE == "r2":
         "R2_SECRET_KEY",
         "R2_BUCKET",
         "R2_PUBLIC_BASE_URL",
+        "R2_PRIVATE_BUCKET",
     )
     missing_r2_settings = [
         name for name in required_r2_settings if not os.getenv(name)
@@ -195,6 +201,16 @@ if MEDIA_STORAGE == "r2":
     AWS_LOCATION = "media"
     STORAGES["default"] = {
         "BACKEND": "storages.backends.s3.S3Storage",
+    }
+    STORAGES["identity_documents"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ["R2_PRIVATE_BUCKET"],
+            "custom_domain": None,
+            "querystring_auth": True,
+            "location": "identity-documents",
+            "file_overwrite": False,
+        },
     }
     MEDIA_URL = R2_PUBLIC_BASE_URL + "/media/"
 

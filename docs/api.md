@@ -144,13 +144,16 @@ de compte ne requièrent pas de session.
 ### `POST /api/vendeurs/demande/`
 
 - **Rôle** : `CLIENT`.
-- **Données** :
+- **Données** : formulaire `multipart/form-data` :
 
 ```json
 {
   "nom_boutique": "Chez Amina",
   "numero_whatsapp": "237600000000",
-  "description": "Accessoires faits main"
+  "description": "Accessoires faits main",
+  "numero_cni": "123456789",
+  "cni_image": "<fichier image recto CNI>",
+  "selfie_image": "<fichier image selfie>"
 }
 ```
 
@@ -162,6 +165,9 @@ de compte ne requièrent pas de session.
   "utilisateur_id": 12,
   "nom_boutique": "Chez Amina",
   "numero_whatsapp": "237600000000",
+  "numero_cni": "123456789",
+  "cni_url": "/api/moderation/demandes-vendeurs/4/documents/cni/",
+  "selfie_url": "/api/moderation/demandes-vendeurs/4/documents/selfie/",
   "description": "Accessoires faits main",
   "statut": "EN_ATTENTE",
   "motif_refus": ""
@@ -170,6 +176,8 @@ de compte ne requièrent pas de session.
 
 - **Erreurs** : `400` numéro WhatsApp invalide ou demande déjà existante,
   `401` session absente, `403` rôle non autorisé.
+- Les deux images sont obligatoires (JPEG, PNG ou WebP, 5 Mo maximum chacune).
+  Les URL des pièces renvoient les fichiers uniquement aux modérateurs connectés.
 
 ### `GET /api/vendeurs/demande/`
 

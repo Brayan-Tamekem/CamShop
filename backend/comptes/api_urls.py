@@ -6,6 +6,7 @@ from .views import (
     AdminUtilisateurDetailView,
     AdminUtilisateursView,
     DecisionDemandeVendeurView,
+    DocumentIdentiteVendeurView,
     DemandesVendeurModerationView,
     DetailDemandeVendeurModerationView,
     MaDemandeVendeurView,
@@ -20,6 +21,10 @@ urlpatterns = [
     path(
         "moderation/demandes-vendeurs/<int:pk>/",
         DetailDemandeVendeurModerationView.as_view(),
+    ),
+    path(
+        "moderation/demandes-vendeurs/<int:pk>/documents/<str:document>/",
+        DocumentIdentiteVendeurView.as_view(),
     ),
     re_path(
         r"^moderation/demandes-vendeurs/(?P<pk>[0-9]+)/(?P<decision>valider|refuser)/$",

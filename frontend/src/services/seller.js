@@ -1,7 +1,9 @@
 ﻿import api from "./api.js";
 
 export async function createSellerRequest(requestData) {
-  const response = await api.post("/api/vendeurs/demande/", requestData);
+  const payload = new FormData();
+  Object.entries(requestData).forEach(([key, value]) => payload.append(key, value));
+  const response = await api.post("/api/vendeurs/demande/", payload);
   return response.data;
 }
 
